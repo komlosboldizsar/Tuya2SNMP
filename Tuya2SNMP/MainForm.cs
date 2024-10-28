@@ -29,6 +29,7 @@ namespace Tuya2SNMP
         private void MainForm_Load(object sender, EventArgs e)
         {
             _logRTBManager.Init();
+            _logRTBManager.ShowVerboseLogChanged += _logRTBManager_ShowVerboseLogChanged;
             string errorToShow = _startupError;
             if ((errorToShow == null) && (_config == null))
                 errorToShow = "Couldn't load configuration, reason unknown.";
@@ -144,6 +145,9 @@ namespace Tuya2SNMP
 
         private void verboseLogSwitchLabel_Click(object sender, EventArgs e)
             => _logRTBManager.ShowVerboseLog = !_logRTBManager.ShowVerboseLog;
+
+        private void _logRTBManager_ShowVerboseLogChanged(bool show)
+            => verboseLogSwitchLabel.Text = "verbose log: " + (show ? "on" : "off");
         #endregion
 
     }
