@@ -84,7 +84,6 @@
             logTextBox.Size = new Size(780, 192);
             logTextBox.TabIndex = 0;
             logTextBox.Text = "";
-            logTextBox.Resize += logTextBox_Resize;
             // 
             // devicesTable
             // 
@@ -140,27 +139,6 @@
             verboseLogSwitchLabel.Text = "verbose log: off";
             verboseLogSwitchLabel.Click += verboseLogSwitchLabel_Click;
             // 
-            // trayIcon
-            // 
-            trayIcon.ContextMenuStrip = trayMenu;
-            trayIcon.Text = "Tuya2SNMP";
-            trayIcon.Visible = true;
-            trayIcon.DoubleClick += trayIcon_DoubleClick;
-            // 
-            // trayMenu
-            // 
-            trayMenu.ImageScalingSize = new Size(20, 20);
-            trayMenu.Items.AddRange(new ToolStripItem[] { trayMenuExit });
-            trayMenu.Name = "trayMenu";
-            trayMenu.Size = new Size(103, 28);
-            // 
-            // trayMenuExit
-            // 
-            trayMenuExit.Name = "trayMenuExit";
-            trayMenuExit.Size = new Size(102, 24);
-            trayMenuExit.Text = "Exit";
-            trayMenuExit.Click += trayMenuExit_Click;
-            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -172,7 +150,6 @@
             Name = "MainForm";
             Text = "Tuya2SNMP";
             Load += MainForm_Load;
-            Resize += MainForm_Resize;
             panel1.ResumeLayout(false);
             mainTableLayoutPanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)devicesTable).EndInit();
@@ -182,7 +159,6 @@
             ResumeLayout(false);
             PerformLayout();
         }
-
         #endregion
 
         private Panel panel1;
@@ -190,9 +166,6 @@
         private RichTextBox logTextBox;
         private DataGridView devicesTable;
         private StatusStrip statusStrip;
-        private NotifyIcon trayIcon;
-        private ContextMenuStrip trayMenu;
-        private ToolStripMenuItem trayMenuExit;
         private ToolStripStatusLabel githubLink;
         private ToolStripStatusLabel toolStripStatusLabel1;
         private ToolStripStatusLabel statusStripSpring;

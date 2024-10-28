@@ -1,10 +1,10 @@
-﻿using BToolbox.Model;
+﻿using BToolbox.Logger;
+using BToolbox.Model;
 using BToolbox.SNMP;
 using BToolbox.XmlDeserializer;
 using BToolbox.XmlDeserializer.Context;
 using BToolbox.XmlDeserializer.Exceptions;
 using BToolbox.XmlDeserializer.Helpers;
-using Tuya2SNMP.Logger;
 
 namespace Tuya2SNMP
 {
