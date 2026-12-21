@@ -102,6 +102,18 @@ namespace Tuya2SNMP.Tuya
             }
         }
 
+        public async Task EnsureConnectionAsync(CancellationToken cancellationToken = default)
+        {
+            if (!PermanentConnection)
+                return;
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                if (!_connectedMRS.IsSet)
+                    await ConnectAsync(cancellationToken);
+                await Task.Delay(5000, cancellationToken);
+            }
+        }
+
         public void Disconnect()
         {
             if (!Connected)

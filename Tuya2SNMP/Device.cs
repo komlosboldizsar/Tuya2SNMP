@@ -112,8 +112,7 @@ namespace Tuya2SNMP
         {
             if (TuyaDevice == null)
                 return;
-            if (TuyaDevice.PermanentConnection)
-                _ = Task.Run(() => TuyaDevice.ConnectAsync());
+            _ = Task.Run(() => TuyaDevice.EnsureConnectionAsync());
         }
         #endregion
 
