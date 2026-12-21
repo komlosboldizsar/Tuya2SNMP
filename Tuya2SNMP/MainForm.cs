@@ -3,7 +3,7 @@ using BToolbox.GUI.Helpers;
 using BToolbox.GUI.Tables;
 using BToolbox.Logger;
 using BToolbox.Model;
-using Tuya2SNMP.Tuya;
+using Tuya2SNMP.Agent;
 
 namespace Tuya2SNMP
 {
@@ -97,9 +97,9 @@ namespace Tuya2SNMP
             builder.Width(150);
             builder.UpdaterMethod((item, cell) =>
             {
-                if (item.TuyaDevice != null)
+                if (item.Agent != null)
                 {
-                    if (item.TuyaDevice.Connected)
+                    if (item.Agent.Connected)
                     {
                         cell.Value = "connected";
                         cell.Style.BackColor = Color.LightGreen;
@@ -119,11 +119,11 @@ namespace Tuya2SNMP
             });
             builder.ExternalUpdateEventSubscriberMethod((item, updater) =>
             {
-                if (item.TuyaDevice != null)
+                if (item.Agent != null)
                 {
-                    void subsciber(ITuyaDevice tuyaDevice, bool connected) => updater();
-                    item.TuyaDevice.ConnectionEstablished += subsciber;
-                    item.TuyaDevice.ConnectionLost += subsciber;
+                    void subsciber(IAgent tuyaDevice, bool connected) => updater();
+                    item.Agent.ConnectionEstablished += subsciber;
+                    item.Agent.ConnectionLost += subsciber;
                 }
             });
             builder.BuildAndAdd(devicesTableT);

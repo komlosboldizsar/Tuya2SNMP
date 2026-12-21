@@ -61,8 +61,8 @@ namespace Tuya2SNMP
                 foreach (Device device in config.Devices)
                 {
                     device.SetSnmpAgent(snmpAgent);
-                    device.CreateTuyaAgent();
-                    device.StartTuyaAgent();
+                    device.CreateAgent();
+                    device.StartAgent();
                 }
                 snmpAgent.ObjectStore.Add(new EndScalarObject());
                 snmpAgent.Start();

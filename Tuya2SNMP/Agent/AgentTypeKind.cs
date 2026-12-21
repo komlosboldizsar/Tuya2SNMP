@@ -4,11 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Tuya2SNMP.Tuya
+namespace Tuya2SNMP.Agent
 {
-    public enum TuyaProtocolVersion
+    public enum AgentTypeKind
     {
-        V34,
-        V35
+        TuyaV34,
+        TuyaV35
     }
 }

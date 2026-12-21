@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace Tuya2SNMP.Tuya
+namespace Tuya2SNMP.Agent
 {
     /// <summary>
     /// Response from local Tuya device.

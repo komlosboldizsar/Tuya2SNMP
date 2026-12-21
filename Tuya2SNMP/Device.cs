@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Tuya2SNMP.SnmpAdapters;
-using Tuya2SNMP.Tuya;
+using Tuya2SNMP.Agent;
 
 namespace Tuya2SNMP
 {
@@ -19,7 +19,7 @@ namespace Tuya2SNMP
         public int Index { get; init; }
         public string Name { get; init; }
         public string Type { get; init; }
-        public TuyaProtocolVersion TuyaVersion { get; init; }
+        public AgentTypeKind AgentType { get; init; }
         public string IP { get; init; }
         public string Key { get; init; }
         #endregion
@@ -38,7 +38,7 @@ namespace Tuya2SNMP
             void DpChanged(Device device, int dp, object value);
         }
 
-        private void dpsUpdatedHandler(ITuyaDevice tuyaDevice, Dictionary<int, object> dps)
+        private void dpsUpdatedHandler(IAgent tuyaDevice, Dictionary<int, object> dps)
         {
             foreach (KeyValuePair<int, object> dp in dps) // replace and recast
             {
@@ -49,7 +49,7 @@ namespace Tuya2SNMP
             dps.Foreach(kvp => NotifyDpWatchers(kvp.Key, kvp.Value));
         }
 
-        public void SetDP(int dp, object value) => _ = TuyaDevice.SetDpAsync(dp, value);
+        public void SetDP(int dp, object value) => _ = Agent.SetDpAsync(dp, value);
         public bool GetDP(int dp, out object value) => _dps.TryGetValue(dp, out value);
 
         public bool? GetDPbool(int dp)
@@ -75,44 +75,44 @@ namespace Tuya2SNMP
         }
         #endregion
 
-        #region Tuya
-        public ITuyaDevice TuyaDevice { get; private set; }
+        #region Agent
+        public IAgent Agent { get; private set; }
         private readonly Dictionary<int, object> _dps = new();
 
-        public void CreateTuyaAgent()
+        public void CreateAgent()
         {
-            switch (TuyaVersion)
+            switch (AgentType)
             {
-                case TuyaProtocolVersion.V34:
-                    TuyaDevice = new TuyaDeviceV34(IP, Key)
+                case AgentTypeKind.TuyaV34:
+                    Agent = new TuyaAgentV34(IP, Key)
                     {
                         PermanentConnection = true
                     };
                     break;
-                case TuyaProtocolVersion.V35:
-                    TuyaDevice = new TuyaDeviceV35(IP, Key)
+                case AgentTypeKind.TuyaV35:
+                    Agent = new TuyaAgentV35(IP, Key)
                     {
                         PermanentConnection = true
                     };
                     break;
             }
-            if (TuyaDevice != null)
+            if (Agent != null)
             {
-                TuyaDevice.ConnectionEstablished += _tuyaDevice_ConnectionEstablished;
-                TuyaDevice.DpsUpdated += dpsUpdatedHandler;
+                Agent.ConnectionEstablished += _agent_ConnectionEstablished;
+                Agent.DpsUpdated += dpsUpdatedHandler;
             }
         }
 
-        private void _tuyaDevice_ConnectionEstablished(ITuyaDevice tuyaDevice, bool connected)
+        private void _agent_ConnectionEstablished(IAgent tuyaDevice, bool connected)
         {
             _ = tuyaDevice.QueryDpsAsync();
         }
 
-        public void StartTuyaAgent()
+        public void StartAgent()
         {
-            if (TuyaDevice == null)
+            if (Agent == null)
                 return;
-            _ = Task.Run(() => TuyaDevice.EnsureConnectionAsync());
+            _ = Task.Run(() => Agent.EnsureConnectionAsync());
         }
         #endregion
 

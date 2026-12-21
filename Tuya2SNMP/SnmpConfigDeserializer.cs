@@ -6,7 +6,7 @@ using BToolbox.XmlDeserializer.Exceptions;
 using BToolbox.XmlDeserializer.Relations;
 using System.Diagnostics;
 using System.Xml;
-using Tuya2SNMP.Tuya;
+using Tuya2SNMP.Agent;
 
 namespace Tuya2SNMP
 {

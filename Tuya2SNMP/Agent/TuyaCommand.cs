@@ -1,4 +1,4 @@
-﻿namespace Tuya2SNMP.Tuya
+﻿namespace Tuya2SNMP.Agent
 {
     public enum TuyaCommand
     {

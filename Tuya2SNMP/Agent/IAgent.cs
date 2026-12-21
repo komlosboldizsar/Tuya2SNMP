@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Tuya2SNMP.Tuya
+namespace Tuya2SNMP.Agent
 {
-    public interface ITuyaDevice
+    public interface IAgent
     {
         bool PermanentConnection { get; }
         Task ConnectAsync(CancellationToken cancellationToken = default);
@@ -20,7 +20,7 @@ namespace Tuya2SNMP.Tuya
         event TuyaDeviceDpsUpdatedHandler DpsUpdated;
     }
 
-    public delegate void TuyaDeviceConnectionStateChangedHandler(ITuyaDevice tuyaDevice, bool connected);
-    public delegate void TuyaDeviceDpsUpdatedHandler(ITuyaDevice tuyaDevice, Dictionary<int, object> dps);
+    public delegate void TuyaDeviceConnectionStateChangedHandler(IAgent tuyaDevice, bool connected);
+    public delegate void TuyaDeviceDpsUpdatedHandler(IAgent tuyaDevice, Dictionary<int, object> dps);
 
 }

@@ -5,7 +5,7 @@ using BToolbox.XmlDeserializer.Context;
 using BToolbox.XmlDeserializer.Exceptions;
 using BToolbox.XmlDeserializer.Relations;
 using System.Xml;
-using Tuya2SNMP.Tuya;
+using Tuya2SNMP.Agent;
 
 namespace Tuya2SNMP
 {
@@ -22,9 +22,9 @@ namespace Tuya2SNMP
                 Index = (int)elementNode.AttributeAsInt(ATTR_INDEX, context).Mandatory().Min(1).Get().Value,
                 Name = elementNode.AttributeAsString(ATTR_NAME, context).Mandatory().NotEmpty().Get().Value,
                 Type = elementNode.AttributeAsString(ATTR_TYPE, context).Mandatory().NotEmpty().Get().Value,
-                TuyaVersion = elementNode.AttributeAsEnum<TuyaProtocolVersion>(ATTR_VERSION, context)
-                                     .Translation("34", TuyaProtocolVersion.V34)
-                                     .Translation("35", TuyaProtocolVersion.V35)
+                AgentType = elementNode.AttributeAsEnum<AgentTypeKind>(ATTR_VERSION, context)
+                                     .Translation("34", AgentTypeKind.TuyaV34)
+                                     .Translation("35", AgentTypeKind.TuyaV35)
                                      .Get().Value,
                 IP = elementNode.AttributeAsString(ATTR_IP, context).Mandatory().NotEmpty().Get().Value,
                 Key = elementNode.AttributeAsString(ATTR_KEY, context).Mandatory().NotEmpty().Get().Value
