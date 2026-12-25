@@ -126,7 +126,11 @@ namespace Tuya2SNMP.Agent
         public string DpsToJson(Dictionary<int, object> dps)
         {
 
-            JObject rootThisSeg = new();
+            JObject rootThisSeg = new()
+            {
+                new JProperty(WLedAgentJsonHelpers.JSON_SEG_ID, _index)
+            };
+
             WLedAgentJsonHelpers.WriteToRoot<bool>(dps, rootThisSeg, WLedSegmentDps.DP_ON, JSON_ON);
             WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_BRI, JSON_BRI);
 
@@ -155,14 +159,13 @@ namespace Tuya2SNMP.Agent
             WLedAgentJsonHelpers.WriteColorToArray(dps, colorsArray, WLedSegmentDps.DP_COL_TER_R, WLedSegmentDps.DP_COL_TER_G, WLedSegmentDps.DP_COL_TER_B, ref _cacheColorTer);
             rootThisSeg.Add(JSON_COL, colorsArray);
 
-            JArray rootSeg = new();
-            for (int i = 0; i < _index; i++)
-                rootSeg.Add(new JObject());
-            rootSeg.Add(rootThisSeg);
-
             JObject root = new()
             {
-                { WLedAgentJsonHelpers.JSON_SEG, rootSeg }
+                { WLedAgentJsonHelpers.JSON_SEG, new JArray()
+                    {
+                        rootThisSeg
+                    }
+                }
             };
 
             return root.ToString(Formatting.None);
