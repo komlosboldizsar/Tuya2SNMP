@@ -10,6 +10,9 @@ namespace Tuya2SNMP.Agent
 
         public const string JSON_STATE = "state";
         public const string JSON_SEG = "seg";
+        public const string JSON_SEG_ID = "id";
+        public const string JSON_SEG_START = "start";
+        public const string JSON_SEG_STOP = "stop";
 
         public static void WriteToRoot<T>(Dictionary<int, object> dps, JObject root, int dp, string propertyName)
         {

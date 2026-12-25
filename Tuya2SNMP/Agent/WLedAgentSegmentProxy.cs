@@ -96,8 +96,8 @@ namespace Tuya2SNMP.Agent
             WLedAgentJsonHelpers.ReadBoolFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_ON, JSON_ON);
             WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_BRI, JSON_BRI);
 
-            WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_START, JSON_START);
-            WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_STOP, JSON_STOP);
+            WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_START, WLedAgentJsonHelpers.JSON_SEG_START);
+            WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_STOP, WLedAgentJsonHelpers.JSON_SEG_STOP);
             WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_LEN, JSON_LEN);
             WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_GRP, JSON_GRP);
             WLedAgentJsonHelpers.ReadIntFromRoot(dps, rootThisSeg, WLedSegmentDps.DP_SPC, JSON_SPC);
@@ -130,8 +130,8 @@ namespace Tuya2SNMP.Agent
             WLedAgentJsonHelpers.WriteToRoot<bool>(dps, rootThisSeg, WLedSegmentDps.DP_ON, JSON_ON);
             WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_BRI, JSON_BRI);
 
-            WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_START, JSON_START);
-            WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_STOP, JSON_STOP);
+            WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_START, WLedAgentJsonHelpers.JSON_SEG_START);
+            WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_STOP, WLedAgentJsonHelpers.JSON_SEG_STOP);
             WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_LEN, JSON_LEN);
             WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_GRP, JSON_GRP);
             WLedAgentJsonHelpers.WriteToRoot<int>(dps, rootThisSeg, WLedSegmentDps.DP_SPC, JSON_SPC);

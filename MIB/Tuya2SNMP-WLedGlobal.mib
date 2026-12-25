@@ -71,7 +71,7 @@ wledGlobalDpTransition OBJECT-TYPE
 	
 wledGlobalDpSegmentCount OBJECT-TYPE
 	SYNTAX INTEGER (0..65535)
-	ACCESS read-only
+	ACCESS read-write
 	STATUS mandatory
 	DESCRIPTION ""
 	::= { wledGlobalDeviceEntry 201 }
