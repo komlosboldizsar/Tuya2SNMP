@@ -17,9 +17,11 @@ namespace Tuya2SNMP.Agent
 
         private readonly WLedAgent _agent;
         private readonly int _index;
+        private readonly WLedAgentDebouncer _debouncer;
 
         public WLedAgentSegmentProxy(string ip)
         {
+            _debouncer = new(this);
             string[] ipPieces = ip.Split("/");
             _index = int.Parse(ipPieces[1]) - 1;
             _agent = WLedAgent.GetByIp(ipPieces[0]);
@@ -52,9 +54,12 @@ namespace Tuya2SNMP.Agent
 
         public Task SetDpsAsync(Dictionary<int, object> dps, CancellationToken cancellationToken = default)
         {
-            _agent.WebsocketMessageSend(DpsToJson(dps));
+            _debouncer.Prepare(dps);
             return Task.CompletedTask;
         }
+
+        public void SetDpsImmediate(Dictionary<int, object> dps)
+            => _agent.WebsocketMessageSend(DpsToJson(dps));
 
         private static string JSON_ON = "on";
         private static string JSON_BRI = "bri";

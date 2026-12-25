@@ -7,5 +7,6 @@ namespace Tuya2SNMP.Agent
         void AgentConnectionEstablished();
         void AgentConnectionList();
         void MessageReceived(JObject root);
+        void SetDpsImmediate(Dictionary<int, object> dps);
     }
 }

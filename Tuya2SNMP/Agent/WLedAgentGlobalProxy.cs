@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using BToolbox.Helpers;
 using Lextm.SharpSnmpLib;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -15,9 +16,11 @@ namespace Tuya2SNMP.Agent
     {
 
         private readonly WLedAgent _agent;
+        private readonly WLedAgentDebouncer _debouncer;
 
         public WLedAgentGlobalProxy(string ip)
         {
+            _debouncer = new(this);
             _agent = WLedAgent.GetByIp(ip);
             _agent.AttachProxy(this);
         }
@@ -48,9 +51,12 @@ namespace Tuya2SNMP.Agent
 
         public Task SetDpsAsync(Dictionary<int, object> dps, CancellationToken cancellationToken = default)
         {
-            _agent.WebsocketMessageSend(DpsToJson(dps));
+            _debouncer.Prepare(dps);
             return Task.CompletedTask;
         }
+
+        public void SetDpsImmediate(Dictionary<int, object> dps)
+            => _agent.WebsocketMessageSend(DpsToJson(dps));
 
         private static string JSON_ON = "on";
         private static string JSON_BRI = "bri";
