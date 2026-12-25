@@ -25,14 +25,20 @@ namespace Tuya2SNMP.Agent
 
         private void _timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
         {
-            _proxy.SetDpsImmediate(_dpsCache);
-            _dpsCache.Clear();
+            lock (_dpsCache)
+            {
+                _proxy.SetDpsImmediate(_dpsCache);
+                _dpsCache.Clear();
+            }
         }
 
         public void Prepare(Dictionary<int, object> dps)
         {
-            _dpsCache.AddOrReplaceValues(dps);
-            _timer.Start();
+            lock (_dpsCache)
+            {
+                _dpsCache.AddOrReplaceValues(dps);
+                _timer.Start();
+            }
         }
 
     }
