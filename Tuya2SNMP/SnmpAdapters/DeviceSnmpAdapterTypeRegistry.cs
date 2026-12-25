@@ -17,7 +17,9 @@ namespace Tuya2SNMP.SnmpAdapters
         private static readonly DeviceSnmpAdapter.IFactory[] _factoriesToRegister = new DeviceSnmpAdapter.IFactory[]
         {
             new SimpleRGB.Factory(),
-            new SimpleRGBWW.Factory()
+            new SimpleRGBWW.Factory(),
+            new WLedGlobal.Factory(),
+            new WLedSegment.Factory()
         };
 
         static DeviceSnmpAdapterTypeRegistry()

@@ -1,0 +1,107 @@
+Tuya2SNMP-WLedGlobal DEFINITIONS ::= BEGIN
+
+IMPORTS
+	OBJECT-TYPE, NOTIFICATION-TYPE, Integer32
+		FROM SNMPv2-SMI
+	DisplayString, TruthValue
+		FROM SNMPv2-TC
+	tuyadevices, DeviceIndex
+		FROM Tuya2SNMP;
+
+wledGlobal				OBJECT IDENTIFIER ::= { tuyadevices 101 }
+wledGlobalDpUpdate 		OBJECT IDENTIFIER ::= { wledGlobal 2 }
+	
+-------------------------
+-- Switches -------------
+-------------------------
+
+wledGlobalDevicesTable OBJECT-TYPE
+	SYNTAX SEQUENCE OF DeviceEntry
+	ACCESS not-accessible
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobal 1 }
+	
+wledGlobalDeviceEntry OBJECT-TYPE
+	SYNTAX DeviceEntry
+	ACCESS not-accessible
+	STATUS mandatory
+	DESCRIPTION ""
+	INDEX { wledGlobalDeviceIndex }
+	::= { wledGlobalDevicesTable 1 }
+	
+DeviceEntry ::= SEQUENCE {
+	wledGlobalDpOn
+		TruthValue,
+	wledGlobalDpBri
+		INTEGER,
+	wledGlobalDpTransition
+		INTEGER,
+	wledGlobalDpSegmentCount
+		INTEGER
+}
+
+wledGlobalDeviceIndex OBJECT-TYPE
+	SYNTAX DeviceIndex
+	ACCESS not-accessible
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 1 }
+   
+wledGlobalDpOn OBJECT-TYPE
+	SYNTAX TruthValue
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 100 }
+	
+wledGlobalDpBri OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 101 }
+	
+wledGlobalDpTransition OBJECT-TYPE
+	SYNTAX INTEGER (0..65535)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 102 }
+	
+wledGlobalDpSegmentCount OBJECT-TYPE
+	SYNTAX INTEGER (0..65535)
+	ACCESS read-only
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 201 }
+
+-------------------------
+-- Traps ----------------
+-------------------------
+
+wledGlobalUpdateDpOn NOTIFICATION-TYPE
+	OBJECTS { wledGlobalDpOn }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledGlobalDpUpdate 100 }
+
+wledGlobalUpdateDpBri NOTIFICATION-TYPE
+	OBJECTS { wledGlobalDpBri }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledGlobalDpUpdate 101 }
+
+wledGlobalUpdateDpTransition NOTIFICATION-TYPE
+	OBJECTS { wledGlobalDpTransition }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledGlobalDpUpdate 102 }
+
+wledGlobalUpdateDpSegmentCount NOTIFICATION-TYPE
+	OBJECTS { wledGlobalDpSegmentCount }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledGlobalDpUpdate 201 }
+
+END

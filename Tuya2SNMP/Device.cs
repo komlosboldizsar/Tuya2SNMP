@@ -42,7 +42,7 @@ namespace Tuya2SNMP
         {
             foreach (KeyValuePair<int, object> dp in dps) // replace and recast
             {
-                object newValue = dp.Value.IsNumericType() ? (int)(long)dp.Value : dp.Value;
+                object newValue = dp.Value.IsNumericType() ? Convert.ToInt32(dp.Value) : dp.Value;
                 dps[dp.Key] = newValue;
                 _dps[dp.Key] = newValue;
             }
@@ -94,6 +94,12 @@ namespace Tuya2SNMP
                     {
                         PermanentConnection = true
                     };
+                    break;
+                case AgentTypeKind.WLedGlobal:
+                    Agent = new WLedAgentGlobalProxy(IP);
+                    break;
+                case AgentTypeKind.WLedSegment:
+                    Agent = new WLedAgentSegmentProxy(IP);
                     break;
             }
             if (Agent != null)

@@ -1,0 +1,482 @@
+Tuya2SNMP-WLedSegment DEFINITIONS ::= BEGIN
+
+IMPORTS
+	OBJECT-TYPE, NOTIFICATION-TYPE, Integer32
+		FROM SNMPv2-SMI
+	DisplayString, TruthValue
+		FROM SNMPv2-TC
+	tuyadevices, DeviceIndex
+		FROM Tuya2SNMP;
+
+wledSegment				OBJECT IDENTIFIER ::= { tuyadevices 102 }
+wledSegmentDpUpdate 	OBJECT IDENTIFIER ::= { wledSegment 2 }
+	
+-------------------------
+-- Switches -------------
+-------------------------
+
+wledSegmentDevicesTable OBJECT-TYPE
+	SYNTAX SEQUENCE OF DeviceEntry
+	ACCESS not-accessible
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegment 1 }
+	
+wledSegmentDeviceEntry OBJECT-TYPE
+	SYNTAX DeviceEntry
+	ACCESS not-accessible
+	STATUS mandatory
+	DESCRIPTION ""
+	INDEX { wledSegmentDeviceIndex }
+	::= { wledSegmentDevicesTable 1 }
+	
+DeviceEntry ::= SEQUENCE {
+	wledSegmentDpOn
+		TruthValue,
+	wledSegmentDpBri
+		INTEGER,
+	wledSegmentDpStart
+		INTEGER,
+	wledSegmentDpStop
+		INTEGER,
+	wledSegmentDpLength
+		INTEGER,
+	wledSegmentDpGrp
+		INTEGER,
+	wledSegmentDpSpc
+		INTEGER,
+	wledSegmentDpRev
+		TruthValue,
+	wledSegmentDpMi
+		TruthValue,
+	wledSegmentDpOf
+		INTEGER,
+	wledSegmentDpFx
+		INTEGER,
+	wledSegmentDpSx
+		INTEGER,
+	wledSegmentDpIx
+		INTEGER,
+	wledSegmentDpC1
+		INTEGER,
+	wledSegmentDpC2
+		INTEGER,
+	wledSegmentDpC3
+		INTEGER,
+	wledSegmentDpO1
+		TruthValue,
+	wledSegmentDpO2
+		TruthValue,
+	wledSegmentDpO3
+		TruthValue,
+	wledSegmentDpPal
+		INTEGER,
+	wledSegmentDpColPriR
+		INTEGER,
+	wledSegmentDpColPriG
+		INTEGER,
+	wledSegmentDpColPriB
+		INTEGER,
+	wledSegmentDpColSecR
+		INTEGER,
+	wledSegmentDpColSecG
+		INTEGER,
+	wledSegmentDpColSecB
+		INTEGER,
+	wledSegmentDpColTerR
+		INTEGER,
+	wledSegmentDpColTerG
+		INTEGER,
+	wledSegmentDpColTerB
+		INTEGER
+}
+
+wledSegmentDeviceIndex OBJECT-TYPE
+	SYNTAX DeviceIndex
+	ACCESS not-accessible
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 1 }
+   
+wledSegmentDpOn OBJECT-TYPE
+	SYNTAX TruthValue
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 300 }
+	
+wledSegmentDpBri OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 301 }
+	
+wledSegmentDpStart OBJECT-TYPE
+	SYNTAX INTEGER (0..65535)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 311 }
+	
+wledSegmentDpStop OBJECT-TYPE
+	SYNTAX INTEGER (0..65535)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 312 }
+	
+wledSegmentDpLength OBJECT-TYPE
+	SYNTAX INTEGER (0..65535)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 313 }	
+	
+wledSegmentDpGrp OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 314 }		
+	
+wledSegmentDpSpc OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 315 }		
+	
+wledSegmentDpRev OBJECT-TYPE
+	SYNTAX TruthValue
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 316 }
+	
+wledSegmentDpMi OBJECT-TYPE
+	SYNTAX TruthValue
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 317 }
+	
+wledSegmentDpOf OBJECT-TYPE
+	SYNTAX INTEGER (-32767..32767)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 321 }
+	
+wledSegmentDpFx OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 322 }
+	
+wledSegmentDpSx OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 323 }
+	
+wledSegmentDpIx OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 324 }
+
+wledSegmentDpC1 OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 331 }
+	
+wledSegmentDpC2 OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 332 }
+	
+wledSegmentDpC3 OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 333 }
+	
+wledSegmentDpO1 OBJECT-TYPE
+	SYNTAX TruthValue
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 341 }
+
+wledSegmentDpO2 OBJECT-TYPE
+	SYNTAX TruthValue
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 342 }
+	
+wledSegmentDpO3 OBJECT-TYPE
+	SYNTAX TruthValue
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 343 }
+	
+wledSegmentDpPal OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 400 }
+	
+wledSegmentDpColPriR OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 411 }
+	
+wledSegmentDpColPriG OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 412 }
+	
+wledSegmentDpColPriB OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 413 }
+	
+wledSegmentDpColSecR OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 421 }
+	
+wledSegmentDpColSecG OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 422 }
+	
+wledSegmentDpColSecB OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 423 }
+	
+wledSegmentDpColTerR OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 431 }
+	
+wledSegmentDpColTerG OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 432 }
+	
+wledSegmentDpColTerB OBJECT-TYPE
+	SYNTAX INTEGER (0..255)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledSegmentDeviceEntry 433 }
+	
+-------------------------
+-- Traps ----------------
+-------------------------
+
+wledSegmentUpdateDpOn NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpOn }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledSegmentDpUpdate 300 }
+
+wledSegmentUpdateDpBri NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpBri }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledSegmentDpUpdate 301 }
+
+wledSegmentUpdateDpStart NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpStart }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledSegmentDpUpdate 311 }
+
+wledSegmentUpdateDpStop NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpStop }
+    STATUS current
+    DESCRIPTION ""
+	::= { wledSegmentDpUpdate 312 }
+
+wledSegmentUpdateDpLength NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpLength }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 313 }	
+	
+wledSegmentUpdateDpGrp NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpGrp }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 314 }		
+	
+wledSegmentUpdateDpSpc NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpSpc }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 315 }		
+	
+wledSegmentUpdateDpRev NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpRev }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 316 }
+	
+wledSegmentUpdateDpMi NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpMi }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 317 }
+	
+wledSegmentUpdateDpOf NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpOf }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 321 }
+	
+wledSegmentUpdateDpFx NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpFx }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 322 }
+	
+wledSegmentUpdateDpSx NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpSx }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 323 }
+	
+wledSegmentUpdateDpIx NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpIx }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 324 }
+
+wledSegmentUpdateDpC1 NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpC1 }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 331 }
+	
+wledSegmentUpdateDpC2 NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpC2 }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 332 }
+	
+wledSegmentUpdateDpC3 NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpC3 }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 333 }
+	
+wledSegmentUpdateDpO1 NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpO1 }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 341 }
+
+wledSegmentUpdateDpO2 NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpO2 }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 342 }
+	
+wledSegmentUpdateDpO3 NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpO3 }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 343 }
+	
+wledSegmentUpdateDpPal NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpPal }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 400 }
+	
+wledSegmentUpdateDpColPriR NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColPriR }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 411 }
+	
+wledSegmentUpdateDpColPriG NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColPriG }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 412 }
+	
+wledSegmentUpdateDpColPriB NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColPriB }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 413 }
+	
+wledSegmentUpdateDpColSecR NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColSecR }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 421 }
+	
+wledSegmentUpdateDpColSecG NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColSecG }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 422 }
+	
+wledSegmentUpdateDpColSecB NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColSecB }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 423 }
+	
+wledSegmentUpdateDpColTerR NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColTerR }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 431 }
+	
+wledSegmentUpdateDpColTerG NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColTerG }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 432 }
+	
+wledSegmentUpdateDpColTerB NOTIFICATION-TYPE
+	OBJECTS { wledSegmentDpColTerB }
+	STATUS current
+	DESCRIPTION ""
+	::= { wledSegmentDpUpdate 433 }
+
+END

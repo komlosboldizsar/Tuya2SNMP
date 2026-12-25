@@ -25,9 +25,11 @@ namespace Tuya2SNMP
                 AgentType = elementNode.AttributeAsEnum<AgentTypeKind>(ATTR_VERSION, context)
                                      .Translation("34", AgentTypeKind.TuyaV34)
                                      .Translation("35", AgentTypeKind.TuyaV35)
+                                     .Translation("wledg", AgentTypeKind.WLedGlobal)
+                                     .Translation("wleds", AgentTypeKind.WLedSegment)
                                      .Get().Value,
                 IP = elementNode.AttributeAsString(ATTR_IP, context).Mandatory().NotEmpty().Get().Value,
-                Key = elementNode.AttributeAsString(ATTR_KEY, context).Mandatory().NotEmpty().Get().Value
+                Key = elementNode.AttributeAsString(ATTR_KEY, context)/*.Mandatory()*/.NotEmpty().Get().Value
             };
             return device;
         }

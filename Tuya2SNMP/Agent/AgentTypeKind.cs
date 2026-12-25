@@ -9,6 +9,8 @@ namespace Tuya2SNMP.Agent
     public enum AgentTypeKind
     {
         TuyaV34,
-        TuyaV35
+        TuyaV35,
+        WLedGlobal,
+        WLedSegment
     }
 }
