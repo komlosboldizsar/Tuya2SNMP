@@ -131,6 +131,7 @@ namespace Tuya2SNMP.Agent
 
         public void WebsocketMessageReceived(ResponseMessage message)
         {
+            _lastSeen = DateTime.Now;
             if (_waitingForFirstMessage)
             {
                 _waitingForFirstMessage = false;
