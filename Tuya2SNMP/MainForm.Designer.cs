@@ -39,14 +39,12 @@
             toolStripStatusLabel1 = new ToolStripStatusLabel();
             statusStripSpring = new ToolStripStatusLabel();
             verboseLogSwitchLabel = new ToolStripStatusLabel();
-            trayIcon = new NotifyIcon(components);
             trayMenu = new ContextMenuStrip(components);
             trayMenuExit = new ToolStripMenuItem();
             panel1.SuspendLayout();
             mainTableLayoutPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)devicesTable).BeginInit();
             statusStrip.SuspendLayout();
-            trayMenu.SuspendLayout();
             SuspendLayout();
             // 
             // panel1
@@ -55,7 +53,7 @@
             panel1.Dock = DockStyle.Fill;
             panel1.Location = new Point(0, 0);
             panel1.Name = "panel1";
-            panel1.Size = new Size(800, 424);
+            panel1.Size = new Size(982, 427);
             panel1.TabIndex = 0;
             // 
             // mainTableLayoutPanel
@@ -71,17 +69,17 @@
             mainTableLayoutPanel.RowCount = 2;
             mainTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             mainTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            mainTableLayoutPanel.Size = new Size(800, 424);
+            mainTableLayoutPanel.Size = new Size(982, 427);
             mainTableLayoutPanel.TabIndex = 0;
             // 
             // logTextBox
             // 
             logTextBox.Dock = DockStyle.Fill;
-            logTextBox.Location = new Point(10, 222);
+            logTextBox.Location = new Point(10, 223);
             logTextBox.Margin = new Padding(10);
             logTextBox.Name = "logTextBox";
             logTextBox.ReadOnly = true;
-            logTextBox.Size = new Size(780, 192);
+            logTextBox.Size = new Size(962, 194);
             logTextBox.TabIndex = 0;
             logTextBox.Text = "";
             // 
@@ -93,23 +91,22 @@
             devicesTable.Margin = new Padding(10, 10, 10, 0);
             devicesTable.Name = "devicesTable";
             devicesTable.RowHeadersWidth = 51;
-            devicesTable.RowTemplate.Height = 29;
-            devicesTable.Size = new Size(780, 202);
+            devicesTable.Size = new Size(962, 203);
             devicesTable.TabIndex = 1;
             // 
             // statusStrip
             // 
             statusStrip.ImageScalingSize = new Size(20, 20);
             statusStrip.Items.AddRange(new ToolStripItem[] { githubLink, toolStripStatusLabel1, statusStripSpring, verboseLogSwitchLabel });
-            statusStrip.Location = new Point(0, 424);
+            statusStrip.Location = new Point(0, 427);
             statusStrip.Name = "statusStrip";
-            statusStrip.Size = new Size(800, 26);
+            statusStrip.Size = new Size(982, 26);
             statusStrip.TabIndex = 1;
             statusStrip.Text = "statusStrip1";
             // 
             // githubLink
             // 
-            githubLink.Font = new Font("Segoe UI", 9F, FontStyle.Underline, GraphicsUnit.Point);
+            githubLink.Font = new Font("Segoe UI", 9F, FontStyle.Underline);
             githubLink.ForeColor = Color.Blue;
             githubLink.Name = "githubLink";
             githubLink.Size = new Size(284, 20);
@@ -118,7 +115,7 @@
             // 
             // toolStripStatusLabel1
             // 
-            toolStripStatusLabel1.Font = new Font("Segoe UI", 9F, FontStyle.Underline, GraphicsUnit.Point);
+            toolStripStatusLabel1.Font = new Font("Segoe UI", 9F, FontStyle.Underline);
             toolStripStatusLabel1.ForeColor = Color.Blue;
             toolStripStatusLabel1.Name = "toolStripStatusLabel1";
             toolStripStatusLabel1.Padding = new Padding(5, 0, 0, 0);
@@ -129,7 +126,7 @@
             // statusStripSpring
             // 
             statusStripSpring.Name = "statusStripSpring";
-            statusStripSpring.Size = new Size(297, 20);
+            statusStripSpring.Size = new Size(479, 20);
             statusStripSpring.Spring = true;
             // 
             // verboseLogSwitchLabel
@@ -139,11 +136,22 @@
             verboseLogSwitchLabel.Text = "verbose log: off";
             verboseLogSwitchLabel.Click += verboseLogSwitchLabel_Click;
             // 
+            // trayMenu
+            // 
+            trayMenu.ImageScalingSize = new Size(20, 20);
+            trayMenu.Name = "trayMenu";
+            trayMenu.Size = new Size(61, 4);
+            // 
+            // trayMenuExit
+            // 
+            trayMenuExit.Name = "trayMenuExit";
+            trayMenuExit.Size = new Size(32, 19);
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(982, 453);
             Controls.Add(panel1);
             Controls.Add(statusStrip);
             Icon = (Icon)resources.GetObject("$this.Icon");
@@ -155,7 +163,6 @@
             ((System.ComponentModel.ISupportInitialize)devicesTable).EndInit();
             statusStrip.ResumeLayout(false);
             statusStrip.PerformLayout();
-            trayMenu.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
         }
@@ -170,5 +177,7 @@
         private ToolStripStatusLabel toolStripStatusLabel1;
         private ToolStripStatusLabel statusStripSpring;
         private ToolStripStatusLabel verboseLogSwitchLabel;
+        private ContextMenuStrip trayMenu;
+        private ToolStripMenuItem trayMenuExit;
     }
 }
