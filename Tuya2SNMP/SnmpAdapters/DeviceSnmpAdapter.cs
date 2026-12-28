@@ -13,7 +13,7 @@ using System.Windows.Documents;
 
 namespace Tuya2SNMP.SnmpAdapters
 {
-    internal abstract partial class DeviceSnmpAdapter : Device.IDpWatcher
+    public abstract partial class DeviceSnmpAdapter : Device.IDpWatcher
     {
 
         public interface IFactory

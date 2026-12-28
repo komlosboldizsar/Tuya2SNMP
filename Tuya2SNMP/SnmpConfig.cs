@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Tuya2SNMP
 {
-    internal class SnmpConfig
+    public class SnmpConfig
     {
         public int Port { get; init; }
         public string Community { get; init; }

@@ -12,16 +12,14 @@ using Tuya2SNMP.Agent;
 namespace Tuya2SNMP
 {
 
-    internal class TuyaV35DeviceDeserializer : TuyaDeviceDeserializer<TuyaV35DeviceDeserializer.AgentCreator>
+    internal class TuyaV35DeviceDeserializer : TuyaDeviceDeserializer
     {
 
         public const string ELEMENT_NAME = "tuya_v35";
         public override string ElementName => ELEMENT_NAME;
 
-        public class AgentCreator : AgentCreatorBase
-        {
-            public override IAgent Create() => new TuyaAgentV35(IP, Key) { PermanentConnection = true };
-        }
+        protected override Device instantiateTuyaElement(XmlNode elementNode, DeserializationContext context, object parent, CommonParams commonParams, TuyaCommonParams tuyaCommonParams)
+            => new TuyaDeviceV35(commonParams.Index, commonParams.Name, commonParams.Type, tuyaCommonParams.IP, tuyaCommonParams.Key);
 
     }
 

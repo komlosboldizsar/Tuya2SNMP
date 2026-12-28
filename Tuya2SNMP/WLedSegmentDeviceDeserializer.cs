@@ -20,19 +20,9 @@ namespace Tuya2SNMP
 
         protected override Device instantiateElement(XmlNode elementNode, DeserializationContext context, object parent, CommonParams commonParams)
         {
-            AgentCreator agentCreator = new()
-            {
-                IP = elementNode.AttributeAsString(ATTR_IP, context).Mandatory().NotEmpty().Get().Value,
-                Segment = (int)elementNode.AttributeAsInt(ATTR_SEGMENT, context).Mandatory().Min(1).Get().Value
-            };
-            return new(commonParams.Index, commonParams.Name, commonParams.Type, agentCreator);
-        }
-
-        public class AgentCreator : Device.IAgentCreator
-        {
-            public string IP { get; init; }
-            public int Segment { get; init; }
-            public IAgent Create() => new WLedAgentSegmentProxy(IP, Segment);
+            string ip = elementNode.AttributeAsString(ATTR_IP, context).Mandatory().NotEmpty().Get().Value;
+            int segment = (int)elementNode.AttributeAsInt(ATTR_SEGMENT, context).Mandatory().Min(1).Get().Value;
+            return new WLedDeviceSegmentProxy(commonParams.Index, commonParams.Name, commonParams.Type, ip, segment);
         }
 
         private const string ATTR_IP = "ip";

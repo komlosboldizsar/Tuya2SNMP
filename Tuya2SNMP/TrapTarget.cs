@@ -2,7 +2,7 @@
 
 namespace Tuya2SNMP
 {
-    internal class TrapTarget
+    public class TrapTarget
     {
         public string IP { init; get; }
         public int Port { init; get; }

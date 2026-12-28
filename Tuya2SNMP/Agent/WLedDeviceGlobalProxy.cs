@@ -12,47 +12,40 @@ using Tuya2SNMP.WLed;
 
 namespace Tuya2SNMP.Agent
 {
-    internal class WLedAgentGlobalProxy : IAgent, IWLedAgentProxy
+    internal class WLedDeviceGlobalProxy : Device, IWLedAgentProxy
     {
 
         private readonly string _ip;
-        private readonly WLedAgent _agent;
-        private readonly WLedAgentDebouncer _debouncer;
+        private readonly WLedDevice _agent;
+        private readonly WLedDeviceDebouncer _debouncer;
 
-
-        public WLedAgentGlobalProxy(string ip)
+        public WLedDeviceGlobalProxy(int index, string name, string type, string ip)
+            : base(index, name, type)
         {
             _debouncer = new(this);
             _ip = ip;
-            _agent = WLedAgent.GetByIp(ip);
+            _agent = WLedDevice.GetByIp(ip);
             _agent.AttachProxy(this);
         }
 
-        public bool Connected => _agent.Connected;
+        public void AgentConnectionEstablished() => Connected = true;
+        public void AgentConnectionList() => Connected = false;
 
-        public string ConnectionInfo => _ip;
+        public override string ConnectionInfo => _ip;
 
-        public event TuyaDeviceConnectionStateChangedHandler ConnectionEstablished;
-        public event TuyaDeviceConnectionStateChangedHandler ConnectionLost;
-
-        public void AgentConnectionEstablished() => ConnectionEstablished?.Invoke(this, true);
-        public void AgentConnectionList() => ConnectionLost?.Invoke(this, false);
-
-        public event TuyaDeviceDpsUpdatedHandler DpsUpdated;
-
-        public Task ConnectAsync(CancellationToken cancellationToken = default)
+        public override Task ConnectAsync(CancellationToken cancellationToken = default)
             => _agent.ConnectAsync(cancellationToken);
 
-        public Task EnsureConnectionAsync(CancellationToken cancellationToken = default)
+        public override Task EnsureConnectionAsync(CancellationToken cancellationToken = default)
             => _agent.EnsureConnectionAsync(cancellationToken);
 
-        public Task QueryDpsAsync(CancellationToken cancellationToken = default)
+        public override Task QueryDpsAsync(CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 
-        public Task SetDpAsync(int dp, object value, CancellationToken cancellationToken = default)
+        public override Task SetDpAsync(int dp, object value, CancellationToken cancellationToken = default)
             => SetDpsAsync(new Dictionary<int, object> { { dp, value } }, cancellationToken);
 
-        public Task SetDpsAsync(Dictionary<int, object> dps, CancellationToken cancellationToken = default)
+        public override Task SetDpsAsync(Dictionary<int, object> dps, CancellationToken cancellationToken = default)
         {
             _debouncer.Prepare(dps);
             return Task.CompletedTask;
@@ -70,15 +63,15 @@ namespace Tuya2SNMP.Agent
         public void MessageReceived(JObject root)
         {
 
-            if (!root.TryGetValue(WLedAgentJsonHelpers.JSON_STATE, out JToken __stateRoot) || (__stateRoot is not JObject stateRoot))
+            if (!root.TryGetValue(WLedDeviceJsonHelpers.JSON_STATE, out JToken __stateRoot) || (__stateRoot is not JObject stateRoot))
                 return;
 
             Dictionary<int, object> dps = new();
-            WLedAgentJsonHelpers.ReadBoolFromRoot(dps, stateRoot, WLedGlobalDps.DP_ON, JSON_ON);
-            WLedAgentJsonHelpers.ReadIntFromRoot(dps, stateRoot, WLedGlobalDps.DP_BRI, JSON_BRI);
-            WLedAgentJsonHelpers.ReadIntFromRoot(dps, stateRoot, WLedGlobalDps.DP_TRANSITION, JSON_TRANSITION);
+            WLedDeviceJsonHelpers.ReadBoolFromRoot(dps, stateRoot, WLedGlobalDps.DP_ON, JSON_ON);
+            WLedDeviceJsonHelpers.ReadIntFromRoot(dps, stateRoot, WLedGlobalDps.DP_BRI, JSON_BRI);
+            WLedDeviceJsonHelpers.ReadIntFromRoot(dps, stateRoot, WLedGlobalDps.DP_TRANSITION, JSON_TRANSITION);
 
-            if (stateRoot.TryGetValue(WLedAgentJsonHelpers.JSON_SEG, out JToken __segRoot) && (__segRoot is JArray segRoot))
+            if (stateRoot.TryGetValue(WLedDeviceJsonHelpers.JSON_SEG, out JToken __segRoot) && (__segRoot is JArray segRoot))
             {
 
                 int segCount = segRoot.Count;
@@ -93,7 +86,7 @@ namespace Tuya2SNMP.Agent
 
             }
 
-            DpsUpdated?.Invoke(this, dps);
+            OnDpsUpdated( dps);
 
         }
 
@@ -101,9 +94,9 @@ namespace Tuya2SNMP.Agent
         {
 
             JObject root = new();
-            WLedAgentJsonHelpers.WriteToRoot<bool>(dps, root, WLedGlobalDps.DP_ON, JSON_ON);
-            WLedAgentJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_BRI, JSON_BRI);
-            WLedAgentJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_TRANSITION, JSON_TRANSITION);
+            WLedDeviceJsonHelpers.WriteToRoot<bool>(dps, root, WLedGlobalDps.DP_ON, JSON_ON);
+            WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_BRI, JSON_BRI);
+            WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_TRANSITION, JSON_TRANSITION);
 
             if (dps.TryGetValue(WLedGlobalDps.DP_SEGMENT_COUNT, out object __newSegmentCount) && (__newSegmentCount is int newSegmentCount) && (_segments != null))
             {
@@ -118,9 +111,9 @@ namespace Tuya2SNMP.Agent
                     {
                         JObject thisSegRoot = new()
                         {
-                            new JProperty(WLedAgentJsonHelpers.JSON_SEG_ID, i),
-                            new JProperty(WLedAgentJsonHelpers.JSON_SEG_START, newSegStart),
-                            new JProperty(WLedAgentJsonHelpers.JSON_SEG_STOP, newSegStart + 1)
+                            new JProperty(WLedDeviceJsonHelpers.JSON_SEG_ID, i),
+                            new JProperty(WLedDeviceJsonHelpers.JSON_SEG_START, newSegStart),
+                            new JProperty(WLedDeviceJsonHelpers.JSON_SEG_STOP, newSegStart + 1)
                         };
                         newSegStart++;
                         segArray.Add(thisSegRoot);
@@ -133,16 +126,16 @@ namespace Tuya2SNMP.Agent
                     {
                         JObject thisSegRoot = new()
                         {
-                            new JProperty(WLedAgentJsonHelpers.JSON_SEG_ID, i - 1),
-                            new JProperty(WLedAgentJsonHelpers.JSON_SEG_START, 1),
-                            new JProperty(WLedAgentJsonHelpers.JSON_SEG_STOP, 0)
+                            new JProperty(WLedDeviceJsonHelpers.JSON_SEG_ID, i - 1),
+                            new JProperty(WLedDeviceJsonHelpers.JSON_SEG_START, 1),
+                            new JProperty(WLedDeviceJsonHelpers.JSON_SEG_STOP, 0)
                         };
                         segArray.Add(thisSegRoot);
                     }
                 }
 
                 if (segArray.Count > 0)
-                    root.Add(new JProperty(WLedAgentJsonHelpers.JSON_SEG, segArray));
+                    root.Add(new JProperty(WLedDeviceJsonHelpers.JSON_SEG, segArray));
 
             }
 

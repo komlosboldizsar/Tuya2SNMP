@@ -2,7 +2,7 @@
 
 namespace Tuya2SNMP
 {
-    internal class Config
+    public class Config
     {
         public IList<Device> Devices { get; set; }
         public SnmpConfig SnmpConfig { get; set; }

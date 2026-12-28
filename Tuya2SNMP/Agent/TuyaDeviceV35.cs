@@ -1,8 +1,4 @@
-﻿using Tuya2SNMP.Helpers;
-using Microsoft.VisualStudio.Threading;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,11 +9,16 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
+using Microsoft.VisualStudio.Threading;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Tuya2SNMP.Helpers;
 
 namespace Tuya2SNMP.Agent
 {
 
-    public class TuyaAgentV35 : IAgent, IDisposable
+    public class TuyaDeviceV35 : Device, IDisposable
     {
 
         public string IP { get; private set; }
@@ -39,7 +40,8 @@ namespace Tuya2SNMP.Agent
         public int HeartbeatInterval { get; set; } = 5000;
         public int SecondsBeforeDisconnect { get; set; } = 15;
 
-        public TuyaAgentV35(string ip, byte[] localKey, int port = 6668)
+        public TuyaDeviceV35(int index, string name, string type, string ip, byte[] localKey, int port = 6668)
+            : base(index, name, type)
         {
             _lastSeen = DateTime.Now;
             IP = ip;
@@ -49,8 +51,8 @@ namespace Tuya2SNMP.Agent
             _ = Task.Run(HeartbeatTaskAsync);
         }
 
-        public TuyaAgentV35(string ip, string localKey, int port = 6668)
-            : this(ip, localKey.UTF8toBytes(), port)
+        public TuyaDeviceV35(int index, string name, string type, string ip, string localKey, int port = 6668)
+            : this(index, name, type, ip, localKey.UTF8toBytes(), port)
         { }
 
         private TcpClient client = null;
@@ -85,7 +87,7 @@ namespace Tuya2SNMP.Agent
 
         public bool PermanentConnection { get; set; }
 
-        public async Task ConnectAsync(CancellationToken cancellationToken = default)
+        public override async Task ConnectAsync(CancellationToken cancellationToken = default)
         {
             if (client == null)
             {
@@ -102,7 +104,7 @@ namespace Tuya2SNMP.Agent
             }
         }
 
-        public async Task EnsureConnectionAsync(CancellationToken cancellationToken = default)
+        public override async Task EnsureConnectionAsync(CancellationToken cancellationToken = default)
         {
             if (!PermanentConnection)
                 return;
@@ -130,26 +132,7 @@ namespace Tuya2SNMP.Agent
             client = null;
         }
 
-        private volatile bool _connected;
-        public bool Connected
-        {
-            get => _connected;
-            set
-            {
-                if (value == _connected)
-                    return;
-                _connected = value;
-                if (_connected)
-                    ConnectionEstablished?.Invoke(this, true);
-                else
-                    ConnectionLost?.Invoke(this, false);
-            }
-        }
-
-        public string ConnectionInfo => IP;
-
-        public event TuyaDeviceConnectionStateChangedHandler ConnectionEstablished;
-        public event TuyaDeviceConnectionStateChangedHandler ConnectionLost;
+        public override string ConnectionInfo => IP;
 
         private CancellationTokenSource _receiveTaskCancellationTokenSource;
 
@@ -216,7 +199,7 @@ namespace Tuya2SNMP.Agent
                     return;
                 var dps = JsonConvert.DeserializeObject<Dictionary<string, object>>(root["data"]["dps"].ToString());
                 Dictionary<int, object> dpsDict = dps.ToDictionary(kv => int.Parse(kv.Key), kv => kv.Value);
-                DpsUpdated?.Invoke(this, dpsDict);
+                OnDpsUpdated(dpsDict);
                 return;
             }
 
@@ -227,7 +210,7 @@ namespace Tuya2SNMP.Agent
                 var root = JObject.Parse(response.JSON);
                 var dps = JsonConvert.DeserializeObject<Dictionary<string, object>>(root.GetValue("dps").ToString());
                 Dictionary<int, object> dpsDict = dps.ToDictionary(kv => int.Parse(kv.Key), kv => kv.Value);
-                DpsUpdated?.Invoke(this, dpsDict);
+                OnDpsUpdated(dpsDict);
                 return;
             }
 
@@ -246,8 +229,6 @@ namespace Tuya2SNMP.Agent
             }
 
         }
-
-        public event TuyaDeviceDpsUpdatedHandler DpsUpdated;
 
         private async Task SendSessKeyNegStartAsync(CancellationToken cancellationToken = default)
         {
@@ -281,13 +262,13 @@ namespace Tuya2SNMP.Agent
         public async Task SendHeartbeatAsync(CancellationToken cancellationToken = default)
             => await SendWithinConnectionAsync(TuyaCommand.HEART_BEAT, FillJson(null).UTF8toBytes(), cancellationToken);
 
-        public async Task QueryDpsAsync(CancellationToken cancellationToken = default)
+        public override async Task QueryDpsAsync(CancellationToken cancellationToken = default)
             => await SendWithinConnectionAsync(TuyaCommand.DP_QUERY_NEW, FillJson(null).UTF8toBytes(), cancellationToken);
 
-        public async Task SetDpAsync(int dp, object value, CancellationToken cancellationToken = default)
+        public override async Task SetDpAsync(int dp, object value, CancellationToken cancellationToken = default)
             => await SetDpsAsync(new Dictionary<int, object> { { dp, value } }, cancellationToken);
 
-        public async Task SetDpsAsync(Dictionary<int, object> dps, CancellationToken cancellationToken = default)
+        public override async Task SetDpsAsync(Dictionary<int, object> dps, CancellationToken cancellationToken = default)
             => await SendWithinConnectionAsync(TuyaCommand.CONTROL_NEW, FillJson(new Dictionary<string, object> { { "dps", dps } }).UTF8toBytes(), cancellationToken);
 
         public static string FillJson(string dataJson)

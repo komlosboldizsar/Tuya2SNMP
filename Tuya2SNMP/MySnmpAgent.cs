@@ -4,7 +4,7 @@ using Tuya2SNMP.SnmpAdapters;
 
 namespace Tuya2SNMP
 {
-    internal class MySnmpAgent : SnmpAgent
+    public class MySnmpAgent : SnmpAgent
     {
 
         public MySnmpAgent(SnmpConfig snmpConfig)

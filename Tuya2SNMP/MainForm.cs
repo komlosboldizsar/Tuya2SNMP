@@ -86,45 +86,33 @@ namespace Tuya2SNMP
 
             builder = new();
             builder.Type(DataGridViewColumnType.TextBox);
-            builder.Header("IP address");
+            builder.Header("Connection info");
             builder.Width(150);
             builder.UpdaterMethod((item, cell) => { cell.Value = item.ConnectionInfo; });
             builder.BuildAndAdd(devicesTableT);
 
             builder = new();
             builder.Type(DataGridViewColumnType.TextBox);
-            builder.Header("Connection");
+            builder.Header("Connection status");
             builder.Width(150);
             builder.UpdaterMethod((item, cell) =>
             {
-                if (item.Agent != null)
+                if (item.Connected)
                 {
-                    if (item.Agent.Connected)
-                    {
-                        cell.Value = "connected";
-                        cell.Style.BackColor = Color.LightGreen;
-                    }
-                    else
-                    {
-                        cell.Value = "disconnected";
-                        cell.Style.BackColor = Color.LightPink;
-                    }
+                    cell.Value = "connected";
+                    cell.Style.BackColor = Color.LightGreen;
                 }
                 else
                 {
-                    cell.Value = "unknwn.";
-                    cell.Style.BackColor = Color.Red;
+                    cell.Value = "disconnected";
+                    cell.Style.BackColor = Color.LightPink;
                 }
-
             });
             builder.ExternalUpdateEventSubscriberMethod((item, updater) =>
             {
-                if (item.Agent != null)
-                {
-                    void subsciber(IAgent tuyaDevice, bool connected) => updater();
-                    item.Agent.ConnectionEstablished += subsciber;
-                    item.Agent.ConnectionLost += subsciber;
-                }
+                void subsciber(Device device, bool connected) => updater();
+                item.ConnectionEstablished += subsciber;
+                item.ConnectionLost += subsciber;
             });
             builder.BuildAndAdd(devicesTableT);
 

@@ -10,29 +10,97 @@ using Tuya2SNMP.Agent;
 
 namespace Tuya2SNMP
 {
-    internal class Device
+    public abstract class Device
     {
 
         public Config Config { get; set; }
+
+        public Device(int index, string name, string type)
+        {
+            Index = index;
+            Name = name;
+            Type = type;
+        }
+
+        public void Start() => _ = Task.Run(() => EnsureConnectionAsync());
 
         #region Base data
         public int Index { get; init; }
         public string Name { get; init; }
         public string Type { get; init; }
-
-        public string ConnectionInfo => Agent?.ConnectionInfo ?? string.Empty;
         #endregion
 
-        public Device(int index, string name, string type, IAgentCreator agentCreator)
+        #region Connection
+        private volatile bool _connected;
+        public bool Connected
         {
-            Index = index;
-            Name = name;
-            Type = type;
-            _agentCreator = agentCreator;
+            get => _connected;
+            set
+            {
+                if (value == _connected)
+                    return;
+                _connected = value;
+                if (_connected)
+                {
+                    _ = QueryDpsAsync();
+                    ConnectionEstablished?.Invoke(this, true);
+                }
+                else
+                {
+                    ConnectionLost?.Invoke(this, false);
+                }
+            }
         }
 
-        #region DPs, DP watching
-        private readonly List<IDpWatcher> _dpWatchers = new();
+        public delegate void DeviceConnectionStateChangedHandler(Device device, bool connected);
+
+        public event DeviceConnectionStateChangedHandler ConnectionEstablished;
+        public event DeviceConnectionStateChangedHandler ConnectionLost;
+
+        public abstract string ConnectionInfo { get; }
+
+        public abstract Task ConnectAsync(CancellationToken cancellationToken = default);
+        public abstract Task EnsureConnectionAsync(CancellationToken cancellationToken = default);
+        #endregion
+
+        #region DPs
+        private readonly Dictionary<int, object> _dps = [];
+
+        public void SetDP(int dp, object value) => _ = SetDpAsync(dp, value);
+        public bool GetDP(int dp, out object value) => _dps.TryGetValue(dp, out value);
+
+        public bool? GetDPbool(int dp)
+            => (GetDP(dp, out object value) && (value is bool boolValue)) ? boolValue : null;
+
+        public int? GetDPinteger(int dp)
+            => (GetDP(dp, out object value) && (value is int intValue)) ? intValue : null;
+
+        public string GetDPstring(int dp)
+            => (GetDP(dp, out object value) && (value is string strValue)) ? strValue : null;
+
+        public abstract Task QueryDpsAsync(CancellationToken cancellationToken = default);
+        public abstract Task SetDpAsync(int dp, object value, CancellationToken cancellationToken = default);
+        public abstract Task SetDpsAsync(Dictionary<int, object> dps, CancellationToken cancellationToken = default);
+
+        public delegate void DeviceDpsUpdatedHandler(Device device, Dictionary<int, object> dps);
+
+        public event DeviceDpsUpdatedHandler DpsUpdated;
+
+        protected void OnDpsUpdated(Dictionary<int, object> dps)
+        {
+            foreach (KeyValuePair<int, object> dp in dps) // replace and recast
+            {
+                object newValue = dp.Value.IsNumericType() ? Convert.ToInt32(dp.Value) : dp.Value;
+                dps[dp.Key] = newValue;
+                _dps[dp.Key] = newValue;
+            }
+            dps.Foreach(kvp => NotifyDpWatchers(kvp.Key, kvp.Value));
+            DpsUpdated?.Invoke(this, dps);
+        }
+        #endregion
+
+        #region DP watchers
+        private readonly List<IDpWatcher> _dpWatchers = [];
 
         internal void SubscribeDpWatcher(IDpWatcher dpWatcher)
             => _dpWatchers.Add(dpWatcher);
@@ -44,29 +112,6 @@ namespace Tuya2SNMP
         {
             void DpChanged(Device device, int dp, object value);
         }
-
-        private void dpsUpdatedHandler(IAgent tuyaDevice, Dictionary<int, object> dps)
-        {
-            foreach (KeyValuePair<int, object> dp in dps) // replace and recast
-            {
-                object newValue = dp.Value.IsNumericType() ? Convert.ToInt32(dp.Value) : dp.Value;
-                dps[dp.Key] = newValue;
-                _dps[dp.Key] = newValue;
-            }
-            dps.Foreach(kvp => NotifyDpWatchers(kvp.Key, kvp.Value));
-        }
-
-        public void SetDP(int dp, object value) => _ = Agent.SetDpAsync(dp, value);
-        public bool GetDP(int dp, out object value) => _dps.TryGetValue(dp, out value);
-
-        public bool? GetDPbool(int dp)
-            => (GetDP(dp, out object value) && (value is bool boolValue)) ? boolValue : null;
-
-        public int? GetDPinteger(int dp)
-            => (GetDP(dp, out object value) && (value is int intValue)) ? intValue : null;
-
-        public string GetDPstring(int dp)
-            => (GetDP(dp, out object value) && (value is string strValue)) ? strValue : null;
         #endregion
 
         #region SNMP
@@ -79,41 +124,6 @@ namespace Tuya2SNMP
                 throw new Exception("SNMP agent already set for this device.");
             _snmpAgent = snmpAgent;
             Adapter = DeviceSnmpAdapterTypeRegistry.GetInstance(Type, this, _snmpAgent);
-        }
-        #endregion
-
-        #region Agent
-        public interface IAgentCreator
-        {
-            IAgent Create();
-        }
-
-        private readonly IAgentCreator _agentCreator;
-
-        public IAgent Agent { get; private set; }
-
-        private readonly Dictionary<int, object> _dps = new();
-
-        public void CreateAgent()
-        {
-            Agent = _agentCreator.Create();
-            if (Agent != null)
-            {
-                Agent.ConnectionEstablished += _agent_ConnectionEstablished;
-                Agent.DpsUpdated += dpsUpdatedHandler;
-            }
-        }
-
-        private void _agent_ConnectionEstablished(IAgent tuyaDevice, bool connected)
-        {
-            _ = tuyaDevice.QueryDpsAsync();
-        }
-
-        public void StartAgent()
-        {
-            if (Agent == null)
-                return;
-            _ = Task.Run(() => Agent.EnsureConnectionAsync());
         }
         #endregion
 

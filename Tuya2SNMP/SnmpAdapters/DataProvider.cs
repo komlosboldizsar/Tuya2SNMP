@@ -2,7 +2,7 @@
 
 namespace Tuya2SNMP.SnmpAdapters
 {
-    internal abstract class DataProvider
+    public abstract class DataProvider
     {
         public DataProvider(int index) => Index = index;
         public int Index { get; init; }

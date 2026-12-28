@@ -23,11 +23,11 @@ using Websocket.Client;
 namespace Tuya2SNMP.Agent
 {
 
-    public class WLedAgent : IDisposable
+    public class WLedDevice : IDisposable
     {
 
-        private static Dictionary<string, WLedAgent> _agentsByIp = new();
-        public static WLedAgent GetByIp(string ip) => _agentsByIp.GetAnyway(ip, (ip) => new(ip));
+        private static Dictionary<string, WLedDevice> _agentsByIp = new();
+        public static WLedDevice GetByIp(string ip) => _agentsByIp.GetAnyway(ip, (ip) => new(ip));
 
         public string IP { get; private set; }
 
@@ -35,7 +35,7 @@ namespace Tuya2SNMP.Agent
         public int HeartbeatInterval { get; set; } = 5000;
         public int SecondsBeforeDisconnect { get; set; } = 15;
 
-        public WLedAgent(string ip)
+        public WLedDevice(string ip)
         {
             IP = ip;
         }

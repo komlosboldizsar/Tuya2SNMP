@@ -26,9 +26,9 @@ namespace Tuya2SNMP
 
         protected record CommonParams
         {
-            public int Index;
-            public string Name;
-            public string Type;
+            public required int Index;
+            public required string Name;
+            public required string Type;
         }
 
         protected abstract Device instantiateElement(XmlNode elementNode, DeserializationContext context, object parent, CommonParams commonParams);

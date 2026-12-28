@@ -8,7 +8,7 @@ using BToolbox.Helpers;
 
 namespace Tuya2SNMP.Agent
 {
-    internal class WLedAgentDebouncer
+    internal class WLedDeviceDebouncer
     {
 
         private static int DEBOUNCE_INTERVAL_MS = 200;
@@ -17,7 +17,7 @@ namespace Tuya2SNMP.Agent
         private readonly Dictionary<int, object> _dpsCache = new();
         private readonly System.Timers.Timer _timer = new(DEBOUNCE_INTERVAL_MS) { AutoReset = false };
 
-        public WLedAgentDebouncer(IWLedAgentProxy proxy)
+        public WLedDeviceDebouncer(IWLedAgentProxy proxy)
         {
             _proxy = proxy;
             _timer.Elapsed += _timer_Elapsed;

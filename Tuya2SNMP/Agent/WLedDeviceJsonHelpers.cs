@@ -5,7 +5,7 @@ using Tuya2SNMP.WLed;
 
 namespace Tuya2SNMP.Agent
 {
-    internal static class WLedAgentJsonHelpers
+    internal static class WLedDeviceJsonHelpers
     {
 
         public const string JSON_STATE = "state";

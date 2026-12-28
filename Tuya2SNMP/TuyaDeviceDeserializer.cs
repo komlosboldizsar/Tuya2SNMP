@@ -12,26 +12,25 @@ using Tuya2SNMP.Agent;
 namespace Tuya2SNMP
 {
 
-    internal abstract class TuyaDeviceDeserializer<TAgentCreator> : DeviceDeserializer
-        where TAgentCreator : TuyaDeviceDeserializer<TAgentCreator>.AgentCreatorBase, new()
+    internal abstract class TuyaDeviceDeserializer : DeviceDeserializer
     {
 
         protected override Device instantiateElement(XmlNode elementNode, DeserializationContext context, object parent, CommonParams commonParams)
         {
-            TAgentCreator agentCreator = new()
-            {
+            TuyaCommonParams tuyaCommonParams = new() {
                 IP = elementNode.AttributeAsString(ATTR_IP, context).Mandatory().NotEmpty().Get().Value,
                 Key = elementNode.AttributeAsString(ATTR_KEY, context).Mandatory().NotEmpty().Get().Value
             };
-            return new(commonParams.Index, commonParams.Name, commonParams.Type, agentCreator);
+            return instantiateTuyaElement(elementNode, context, parent, commonParams, tuyaCommonParams);
         }
 
-        public abstract class AgentCreatorBase : Device.IAgentCreator
+        protected record TuyaCommonParams
         {
-            public string IP { get; init; }
-            public string Key { get; init; }
-            public abstract IAgent Create();
+            public string IP;
+            public string Key;
         }
+
+        protected abstract Device instantiateTuyaElement(XmlNode elementNode, DeserializationContext context, object parent, CommonParams commonParams, TuyaCommonParams tuyaCommonParams);
 
         private const string ATTR_IP = "ip";
         private const string ATTR_KEY = "key";
