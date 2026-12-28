@@ -37,6 +37,7 @@ namespace Tuya2SNMP.Agent
         public WLedDevice(string ip)
         {
             IP = ip;
+            _ = Task.Run(HeartbeatTaskAsync);
         }
 
         private WebsocketClient client = null;
@@ -56,8 +57,7 @@ namespace Tuya2SNMP.Agent
                 client.MessageReceived.Subscribe(WebsocketMessageReceived);
                 await client.StartOrFail();
                 client.DisconnectionHappened.Subscribe(async (info) => await DisconnectAsync());
-                _connectedMRS.Set();
-                client.Send("{\"v\":true}");
+                SendAllQuery();
             }
         }
 
@@ -73,7 +73,6 @@ namespace Tuya2SNMP.Agent
 
         public async Task DisconnectAsync()
         {
-            Debug.WriteLine("Disconnect");
             if (!Connected)
                 return;
             Connected = false;
@@ -88,6 +87,20 @@ namespace Tuya2SNMP.Agent
             client = null;
         }
 
+        private async Task HeartbeatTaskAsync()
+        {
+            while (true)
+            {
+                if ((DateTime.Now - _lastSeen).TotalSeconds > SecondsBeforeDisconnect)
+                    await DisconnectAsync();
+                if (_connectedMRS.IsSet)
+                    SendAllQuery();
+                await Task.Delay(HeartbeatInterval);
+            }
+        }
+
+        private DateTime _lastSeen;
+
         private volatile bool _connected;
         public bool Connected
         {
@@ -98,14 +111,22 @@ namespace Tuya2SNMP.Agent
                     return;
                 _connected = value;
                 if (_connected)
+                {
+                    _connectedMRS.Set();
                     _attachedProxies.Foreach(p => p.AgentConnectionEstablished());
+                }
                 else
-                    _attachedProxies.Foreach(p => p.AgentConnectionList());
+                {
+                    _connectedMRS.Reset();
+                    _attachedProxies.Foreach(p => p.AgentConnectionLost());
+                }
             }
         }
 
         private readonly AsyncManualResetEvent _connectedMRS = new(false);
         private bool _waitingForFirstMessage = false;
+
+        public void SendAllQuery() => client.Send("{\"v\":true}");
 
         public void WebsocketMessageReceived(ResponseMessage message)
         {

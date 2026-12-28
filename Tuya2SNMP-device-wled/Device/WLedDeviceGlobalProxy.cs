@@ -29,7 +29,7 @@ namespace Tuya2SNMP.Agent
         }
 
         public void AgentConnectionEstablished() => Connected = true;
-        public void AgentConnectionList() => Connected = false;
+        public void AgentConnectionLost() => Connected = false;
 
         public override string ConnectionInfo => _ip;
 

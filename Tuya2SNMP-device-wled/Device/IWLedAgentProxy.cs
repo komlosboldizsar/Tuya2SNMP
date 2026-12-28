@@ -5,7 +5,7 @@ namespace Tuya2SNMP.Agent
     internal interface IWLedAgentProxy
     {
         void AgentConnectionEstablished();
-        void AgentConnectionList();
+        void AgentConnectionLost();
         void MessageReceived(JObject root);
         void SetDpsImmediate(Dictionary<int, object> dps);
     }
