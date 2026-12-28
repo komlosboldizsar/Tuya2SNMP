@@ -46,6 +46,7 @@ namespace Tuya2SNMP.Agent
             if (client == null)
             {
                 _connectedMRS.Reset();
+                _waitingForFirstMessage = true;
                 Uri uri = new($"ws://{IP}/ws");
                 client = new WebsocketClient(uri)
                 {
@@ -55,11 +56,8 @@ namespace Tuya2SNMP.Agent
                 client.MessageReceived.Subscribe(WebsocketMessageReceived);
                 await client.StartOrFail();
                 client.DisconnectionHappened.Subscribe(async (info) => await DisconnectAsync());
-                Debug.WriteLine("Connect done");
                 _connectedMRS.Set();
-                Connected = true;
                 client.Send("{\"v\":true}");
-                Debug.WriteLine("Sent hello");
             }
         }
 
@@ -80,6 +78,7 @@ namespace Tuya2SNMP.Agent
                 return;
             Connected = false;
             _connectedMRS.Reset();
+            _waitingForFirstMessage = false;
             try
             {
                 await client?.Stop(System.Net.WebSockets.WebSocketCloseStatus.NormalClosure, "disconnect");
@@ -106,10 +105,15 @@ namespace Tuya2SNMP.Agent
         }
 
         private readonly AsyncManualResetEvent _connectedMRS = new(false);
+        private bool _waitingForFirstMessage = false;
 
         public void WebsocketMessageReceived(ResponseMessage message)
         {
-            Debug.WriteLine("Message received");
+            if (_waitingForFirstMessage)
+            {
+                _waitingForFirstMessage = false;
+                Connected = true;
+            }
             if (message.MessageType != System.Net.WebSockets.WebSocketMessageType.Text)
                 return;
             JObject root = JObject.Parse(message.Text);
