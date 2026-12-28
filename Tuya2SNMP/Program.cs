@@ -5,6 +5,7 @@ using BToolbox.SNMP;
 using BToolbox.XmlDeserializer.Exceptions;
 using CommandLine;
 using Lextm.SharpSnmpLib.Pipeline;
+using Tuya2SNMP.SnmpAdapters;
 
 namespace Tuya2SNMP
 {
@@ -14,6 +15,10 @@ namespace Tuya2SNMP
         [STAThread]
         static void Main(string[] args)
         {
+
+            // TODO
+            _factoriesToRegister.ToList().ForEach(DeviceSnmpAdapterTypeRegistry.Register);
+            _deviceDeserializersToRegister.ToList().ForEach(ConfigDeserializer.DevicesDeserializer.Register);
 
             Arguments parsedArguments = Parser.Default.ParseArguments<Arguments>(args).Value;
 
@@ -41,7 +46,7 @@ namespace Tuya2SNMP
                     OneInstanceGuard.Set("tuya2snmp", oneInstanceData.ID);
                 });
                 config = (new ConfigDeserializer()).LoadConfig(parsedArguments.ConfigFile ?? DEFAULT_CONFIG_FILE);
-                
+
             }
             catch (DeserializationException e)
             {
@@ -78,6 +83,22 @@ namespace Tuya2SNMP
         }
 
         private const string DEFAULT_CONFIG_FILE = "config.xml";
+
+
+        private static readonly DeviceSnmpAdapter.IFactory[] _factoriesToRegister =
+        [
+            new SimpleRGB.Factory(),
+            new SimpleRGBWW.Factory(),
+            new WLedGlobal.Factory(),
+            new WLedSegment.Factory()
+        ];
+
+        private static readonly DeviceDeserializer[] _deviceDeserializersToRegister = [
+            new TuyaV34DeviceDeserializer(),
+            new TuyaV35DeviceDeserializer(),
+            new WLedGlobalDeviceDeserializer(),
+            new WLedSegmentDeviceDeserializer()
+        ];
 
     }
 }

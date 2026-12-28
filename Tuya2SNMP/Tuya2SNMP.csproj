@@ -20,6 +20,11 @@
     <ProjectReference Include="..\btoolbox-model-general\btoolbox-model-general.csproj" />
     <ProjectReference Include="..\btoolbox-snmp\btoolbox-snmp.csproj" />
     <ProjectReference Include="..\btoolbox-xmldeserializer\btoolbox-xmldeserializer.csproj" />
+    <ProjectReference Include="..\Tuya2SNMP-core\Tuya2SNMP-core.csproj" />
+    <ProjectReference Include="..\Tuya2SNMP-device-tuya\Tuya2SNMP-device-tuya.csproj" />
+    <ProjectReference Include="..\Tuya2SNMP-device-wled\Tuya2SNMP-device-wled.csproj" />
+    <ProjectReference Include="..\Tuya2SNMP-type-simple\Tuya2SNMP-type-simple.csproj" />
+    <ProjectReference Include="..\Tuya2SNMP-type-wled\Tuya2SNMP-type-wled.csproj" />
   </ItemGroup>
 
 </Project>

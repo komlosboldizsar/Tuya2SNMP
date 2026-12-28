@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<RootNamespace>Tuya2SNMP</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\btoolbox-snmp\btoolbox-snmp.csproj" />
+		<ProjectReference Include="..\Tuya2SNMP-core\Tuya2SNMP-core.csproj" />
+		<ProjectReference Include="..\Tuya2SNMP-lib-wled\Tuya2SNMP-lib-wled.csproj" />
+	</ItemGroup>
+
+</Project>
