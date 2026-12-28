@@ -15,22 +15,23 @@ namespace Tuya2SNMP.Agent
     internal class WLedAgentSegmentProxy : IAgent, IWLedAgentProxy
     {
 
+        private readonly string _ip;
+        private readonly int _segment;
         private readonly WLedAgent _agent;
-        private readonly int _index;
         private readonly WLedAgentDebouncer _debouncer;
 
-        public WLedAgentSegmentProxy(string ip)
+        public WLedAgentSegmentProxy(string ip, int segment)
         {
             _debouncer = new(this);
-            string[] ipPieces = ip.Split("/");
-            _index = int.Parse(ipPieces[1]) - 1;
-            _agent = WLedAgent.GetByIp(ipPieces[0]);
+            _ip = ip;
+            _segment = segment;
+            _agent = WLedAgent.GetByIp(ip);
             _agent.AttachProxy(this);
         }
 
-        public bool PermanentConnection => true;
-
         public bool Connected => _agent.Connected;
+
+        public string ConnectionInfo => $"{_ip}/{_segment}";
 
         public event TuyaDeviceConnectionStateChangedHandler ConnectionEstablished;
         public event TuyaDeviceConnectionStateChangedHandler ConnectionLost;
@@ -89,7 +90,7 @@ namespace Tuya2SNMP.Agent
         public void MessageReceived(JObject root)
         {
 
-            if (root.SelectToken($"{WLedAgentJsonHelpers.JSON_STATE}.{WLedAgentJsonHelpers.JSON_SEG}[{_index}]") is not JObject rootThisSeg)
+            if (root.SelectToken($"{WLedAgentJsonHelpers.JSON_STATE}.{WLedAgentJsonHelpers.JSON_SEG}[{_segment}]") is not JObject rootThisSeg)
                 return;
             Dictionary<int, object> dps = new();
 
@@ -128,7 +129,7 @@ namespace Tuya2SNMP.Agent
 
             JObject rootThisSeg = new()
             {
-                new JProperty(WLedAgentJsonHelpers.JSON_SEG_ID, _index)
+                new JProperty(WLedAgentJsonHelpers.JSON_SEG_ID, _segment)
             };
 
             WLedAgentJsonHelpers.WriteToRoot<bool>(dps, rootThisSeg, WLedSegmentDps.DP_ON, JSON_ON);

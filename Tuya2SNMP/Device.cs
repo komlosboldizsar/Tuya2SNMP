@@ -19,10 +19,17 @@ namespace Tuya2SNMP
         public int Index { get; init; }
         public string Name { get; init; }
         public string Type { get; init; }
-        public AgentTypeKind AgentType { get; init; }
-        public string IP { get; init; }
-        public string Key { get; init; }
+
+        public string ConnectionInfo => Agent?.ConnectionInfo ?? string.Empty;
         #endregion
+
+        public Device(int index, string name, string type, IAgentCreator agentCreator)
+        {
+            Index = index;
+            Name = name;
+            Type = type;
+            _agentCreator = agentCreator;
+        }
 
         #region DPs, DP watching
         private readonly List<IDpWatcher> _dpWatchers = new();
@@ -76,32 +83,20 @@ namespace Tuya2SNMP
         #endregion
 
         #region Agent
+        public interface IAgentCreator
+        {
+            IAgent Create();
+        }
+
+        private readonly IAgentCreator _agentCreator;
+
         public IAgent Agent { get; private set; }
+
         private readonly Dictionary<int, object> _dps = new();
 
         public void CreateAgent()
         {
-            switch (AgentType)
-            {
-                case AgentTypeKind.TuyaV34:
-                    Agent = new TuyaAgentV34(IP, Key)
-                    {
-                        PermanentConnection = true
-                    };
-                    break;
-                case AgentTypeKind.TuyaV35:
-                    Agent = new TuyaAgentV35(IP, Key)
-                    {
-                        PermanentConnection = true
-                    };
-                    break;
-                case AgentTypeKind.WLedGlobal:
-                    Agent = new WLedAgentGlobalProxy(IP);
-                    break;
-                case AgentTypeKind.WLedSegment:
-                    Agent = new WLedAgentSegmentProxy(IP);
-                    break;
-            }
+            Agent = _agentCreator.Create();
             if (Agent != null)
             {
                 Agent.ConnectionEstablished += _agent_ConnectionEstablished;

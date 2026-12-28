@@ -146,6 +146,8 @@ namespace Tuya2SNMP.Agent
             }
         }
 
+        public string ConnectionInfo => IP;
+
         public event TuyaDeviceConnectionStateChangedHandler ConnectionEstablished;
         public event TuyaDeviceConnectionStateChangedHandler ConnectionLost;
 

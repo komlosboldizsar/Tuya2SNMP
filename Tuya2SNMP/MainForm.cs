@@ -88,7 +88,7 @@ namespace Tuya2SNMP
             builder.Type(DataGridViewColumnType.TextBox);
             builder.Header("IP address");
             builder.Width(150);
-            builder.UpdaterMethod((item, cell) => { cell.Value = item.IP; });
+            builder.UpdaterMethod((item, cell) => { cell.Value = item.ConnectionInfo; });
             builder.BuildAndAdd(devicesTableT);
 
             builder = new();

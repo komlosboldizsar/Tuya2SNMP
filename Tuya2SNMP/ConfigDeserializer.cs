@@ -62,7 +62,11 @@ namespace Tuya2SNMP
         private static TypedCompositeDeserializer<Config, Config> createDeserializer()
         {
             TypedCompositeDeserializer<Config, Config> configDeserializer = new(ConfigTagNames.ROOT, () => new Config());
-            SimpleListDeserializer<Device, Config> devicesDeserializer = new(ConfigTagNames.DEVICES, new DeviceDeserializer());
+            HeterogenousListDeserializer<Device, Config> devicesDeserializer = new(ConfigTagNames.DEVICES);
+            devicesDeserializer.Register(new TuyaV34DeviceDeserializer());
+            devicesDeserializer.Register(new TuyaV35DeviceDeserializer());
+            devicesDeserializer.Register(new WLedGlobalDeviceDeserializer());
+            devicesDeserializer.Register(new WLedSegmentDeviceDeserializer());
             configDeserializer.Register(devicesDeserializer, (config, devices) =>
             {
                 config.Devices = devices;

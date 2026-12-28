@@ -15,19 +15,22 @@ namespace Tuya2SNMP.Agent
     internal class WLedAgentGlobalProxy : IAgent, IWLedAgentProxy
     {
 
+        private readonly string _ip;
         private readonly WLedAgent _agent;
         private readonly WLedAgentDebouncer _debouncer;
+
 
         public WLedAgentGlobalProxy(string ip)
         {
             _debouncer = new(this);
+            _ip = ip;
             _agent = WLedAgent.GetByIp(ip);
             _agent.AttachProxy(this);
         }
 
-        public bool PermanentConnection => true;
-
         public bool Connected => _agent.Connected;
+
+        public string ConnectionInfo => _ip;
 
         public event TuyaDeviceConnectionStateChangedHandler ConnectionEstablished;
         public event TuyaDeviceConnectionStateChangedHandler ConnectionLost;
