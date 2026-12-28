@@ -13,7 +13,7 @@ namespace Tuya2SNMP.SnmpAdapters
     public class WLedSegment : DeviceSnmpAdapter
     {
 
-        public class Factory : IFactory
+        public class Factory : IFactory, IDynamicLoad
         {
             public string Type { get; } = "wled_segment";
             public DeviceSnmpAdapter GetInstance(Device device, SnmpAgent snmpAgent) => new WLedSegment(device, snmpAgent);

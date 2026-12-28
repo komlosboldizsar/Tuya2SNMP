@@ -11,7 +11,7 @@ namespace Tuya2SNMP.SnmpAdapters
     public class SimpleRGBWW : DeviceSnmpAdapter
     {
 
-        public class Factory : IFactory
+        public class Factory : IFactory, IDynamicLoad
         {
             public string Type { get; } = "simple_rgbww";
             public DeviceSnmpAdapter GetInstance(Device device, SnmpAgent snmpAgent) => new SimpleRGBWW(device, snmpAgent);

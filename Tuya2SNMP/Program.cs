@@ -4,6 +4,7 @@ using BToolbox.OneInstance;
 using BToolbox.SNMP;
 using BToolbox.XmlDeserializer.Exceptions;
 using CommandLine;
+using easyvlans.Modules;
 using Lextm.SharpSnmpLib.Pipeline;
 using Tuya2SNMP.SnmpAdapters;
 
@@ -16,10 +17,6 @@ namespace Tuya2SNMP
         static void Main(string[] args)
         {
 
-            // TODO
-            _factoriesToRegister.ToList().ForEach(DeviceSnmpAdapterTypeRegistry.Register);
-            _deviceDeserializersToRegister.ToList().ForEach(ConfigDeserializer.DevicesDeserializer.Register);
-
             Arguments parsedArguments = Parser.Default.ParseArguments<Arguments>(args).Value;
 
             Application.SetHighDpiMode(HighDpiMode.SystemAware);
@@ -31,6 +28,8 @@ namespace Tuya2SNMP
                 MaxSeverity = parsedArguments.VeryVerbose ? null : LogMessageSeverity.Verbose
             };
             LogDispatcher.I("Program started.");
+
+            ModuleLoader.LoadModules();
 
             Config config = null;
             string parsingError = null;
@@ -83,22 +82,6 @@ namespace Tuya2SNMP
         }
 
         private const string DEFAULT_CONFIG_FILE = "config.xml";
-
-
-        private static readonly DeviceSnmpAdapter.IFactory[] _factoriesToRegister =
-        [
-            new SimpleRGB.Factory(),
-            new SimpleRGBWW.Factory(),
-            new WLedGlobal.Factory(),
-            new WLedSegment.Factory()
-        ];
-
-        private static readonly DeviceDeserializer[] _deviceDeserializersToRegister = [
-            new TuyaV34DeviceDeserializer(),
-            new TuyaV35DeviceDeserializer(),
-            new WLedGlobalDeviceDeserializer(),
-            new WLedSegmentDeviceDeserializer()
-        ];
 
     }
 }

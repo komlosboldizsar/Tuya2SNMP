@@ -16,5 +16,7 @@
 		<ProjectReference Include="..\btoolbox-xmldeserializer\btoolbox-xmldeserializer.csproj" />
 		<ProjectReference Include="..\Tuya2SNMP-core\Tuya2SNMP-core.csproj" />
 	</ItemGroup>
-
+	
+	<Import Project="..\Tuya2SNMP-core\CopyToOutput.csproj" />
+	
 </Project>

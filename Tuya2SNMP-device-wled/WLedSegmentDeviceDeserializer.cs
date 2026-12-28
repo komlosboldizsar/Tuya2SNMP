@@ -12,7 +12,7 @@ using Tuya2SNMP.Agent;
 namespace Tuya2SNMP
 {
 
-    public class WLedSegmentDeviceDeserializer : DeviceDeserializer
+    public class WLedSegmentDeviceDeserializer : DeviceDeserializer, DeviceDeserializer.IDynamicLoad
     {
 
         public const string ELEMENT_NAME = "wled_segment";

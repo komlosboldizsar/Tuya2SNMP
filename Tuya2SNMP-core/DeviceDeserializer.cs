@@ -12,6 +12,8 @@ namespace Tuya2SNMP
     public abstract class DeviceDeserializer : ElementDeserializer<Device, Config>
     {
 
+        public interface IDynamicLoad { }
+
         protected override Device createElement(XmlNode elementNode, DeserializationContext context, object parent)
         {
             CommonParams commonParams = new()

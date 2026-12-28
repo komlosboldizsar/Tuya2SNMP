@@ -12,7 +12,7 @@ namespace Tuya2SNMP.SnmpAdapters
     public class WLedGlobal : DeviceSnmpAdapter
     {
 
-        public class Factory : IFactory
+        public class Factory : IFactory, IDynamicLoad
         {
             public string Type { get; } = "wled_global";
             public DeviceSnmpAdapter GetInstance(Device device, SnmpAgent snmpAgent) => new WLedGlobal(device, snmpAgent);

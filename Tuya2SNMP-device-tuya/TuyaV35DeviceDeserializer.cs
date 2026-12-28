@@ -12,7 +12,7 @@ using Tuya2SNMP.Agent;
 namespace Tuya2SNMP
 {
 
-    public class TuyaV35DeviceDeserializer : TuyaDeviceDeserializer
+    public class TuyaV35DeviceDeserializer : TuyaDeviceDeserializer, DeviceDeserializer.IDynamicLoad
     {
 
         public const string ELEMENT_NAME = "tuya_v35";

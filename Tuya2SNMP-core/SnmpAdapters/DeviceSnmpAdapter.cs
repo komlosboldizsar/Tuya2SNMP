@@ -21,6 +21,9 @@ namespace Tuya2SNMP.SnmpAdapters
             DeviceSnmpAdapter GetInstance(Device device, SnmpAgent snmpAgent);
         }
 
+        public interface IDynamicLoad
+        { }
+
         private SnmpAgent _snmpAgent;
         private readonly Dictionary<int, List<DpSnmpObject>> _objectDependencies = new();
 

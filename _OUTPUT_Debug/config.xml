@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tuya2snmp>
+	<snmp port="161" community="public">
+		<trap_target ip="127.0.0.1" port="162" version="v1" community="public" send_my_ip="false" />
+	</snmp>
+	<devices>
+		<wled_global index="1" name="Teszt" type="wled_global" ip="192.168.66.209" />
+		<wled_segment index="2" name="Teszt" type="wled_segment" ip="192.168.66.209" segment="1" />
+		<wled_segment index="3" name="Teszt" type="wled_segment" ip="192.168.66.209" segment="2" />
+	</devices>
+</tuya2snmp>

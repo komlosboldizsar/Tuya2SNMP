@@ -19,4 +19,6 @@
 		<ProjectReference Include="..\Tuya2SNMP-lib-wled\Tuya2SNMP-lib-wled.csproj" />
 	</ItemGroup>
 
+	<Import Project="..\Tuya2SNMP-core\CopyToOutput.csproj" />
+
 </Project>

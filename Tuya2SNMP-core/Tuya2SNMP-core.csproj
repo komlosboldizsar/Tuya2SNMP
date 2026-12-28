@@ -17,4 +17,6 @@
     <ProjectReference Include="..\btoolbox-xmldeserializer\btoolbox-xmldeserializer.csproj" />
   </ItemGroup>
 
+  <Import Project="CopyToOutput.csproj" />
+	
 </Project>
