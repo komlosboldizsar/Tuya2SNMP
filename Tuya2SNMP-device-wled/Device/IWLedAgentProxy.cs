@@ -6,6 +6,7 @@ namespace Tuya2SNMP.Agent
     {
         void AgentConnectionEstablished();
         void AgentConnectionLost();
+        void AgentSegmentCountChange(int segmentCount);
         void MessageReceived(JObject root);
         void SetDpsImmediate(Dictionary<int, object> dps);
     }

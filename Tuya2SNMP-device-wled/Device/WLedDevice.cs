@@ -13,6 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BToolbox.Helpers;
 using BToolbox.Model;
+using Lextm.SharpSnmpLib;
 using Microsoft.VisualStudio.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -138,6 +139,8 @@ namespace Tuya2SNMP.Agent
             if (message.MessageType != System.Net.WebSockets.WebSocketMessageType.Text)
                 return;
             JObject root = JObject.Parse(message.Text);
+            int segmentCount = (root.SelectToken($"{WLedDeviceJsonHelpers.JSON_STATE}.{WLedDeviceJsonHelpers.JSON_SEG}") is JArray rootSeg) ? rootSeg.Count : 0;
+            _attachedProxies.Foreach(p => p.AgentSegmentCountChange(segmentCount));
             _attachedProxies.Foreach(p => p.MessageReceived(root));
         }
 

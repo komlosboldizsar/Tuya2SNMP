@@ -36,6 +36,44 @@ namespace Tuya2SNMP.Agent
         public void AgentConnectionEstablished() => Connected = true;
         public void AgentConnectionLost() => Connected = false;
 
+        private bool _exists = false;
+
+        private bool Exists
+        {
+            get => _exists;
+            set
+            {
+                _exists = value;
+                UpdateConnectionStatus();
+            }
+        }
+
+        private void UpdateConnectionStatus()
+        {
+            if (Connected)
+            {
+                if (Exists)
+                {
+                    ExtendedConnectionStatus = DeviceExtendedConnectionStatus.OK;
+                    ExtendedConnectionStatusString = EXTENDED_CONNECTION_STATUS_STRING_CONNECTED;
+                }
+                else
+                {
+                    ExtendedConnectionStatus = DeviceExtendedConnectionStatus.Warning;
+                    ExtendedConnectionStatusString = EXTENDED_CONNECTION_STATUS_STRING_SEGMENTNOTEXISTS;
+                }
+            }
+            else
+            {
+                ExtendedConnectionStatus = DeviceExtendedConnectionStatus.OK;
+                ExtendedConnectionStatusString = EXTENDED_CONNECTION_STATUS_STRING_DISCONNECTED;
+            }
+        }
+
+        protected const string EXTENDED_CONNECTION_STATUS_STRING_SEGMENTNOTEXISTS = "segment not exists";
+
+        public void AgentSegmentCountChange(int segmentCount) => Exists = (_segment <= segmentCount);
+
         public override Task ConnectAsync(CancellationToken cancellationToken = default)
             => _agent.ConnectAsync(cancellationToken);
 

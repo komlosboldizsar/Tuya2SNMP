@@ -1,6 +1,7 @@
 using BToolbox.GUI.Forms;
 using BToolbox.GUI.Helpers;
 using BToolbox.GUI.Tables;
+using BToolbox.Helpers;
 using BToolbox.Logger;
 using BToolbox.Model;
 
@@ -96,28 +97,26 @@ namespace Tuya2SNMP
             builder.Width(150);
             builder.UpdaterMethod((item, cell) =>
             {
-                if (item.Connected)
-                {
-                    cell.Value = "connected";
-                    cell.Style.BackColor = Color.LightGreen;
-                }
-                else
-                {
-                    cell.Value = "disconnected";
-                    cell.Style.BackColor = Color.LightPink;
-                }
+                cell.Value = item.ExtendedConnectionStatusString;
+                cell.Style.BackColor = EXTENDED_CONNECTION_STATUS_COLOR_COVERTER.Convert(item.ExtendedConnectionStatus);
             });
-            builder.ExternalUpdateEventSubscriberMethod((item, updater) =>
-            {
-                void subsciber(Device device, bool connected) => updater();
-                item.ConnectionEstablished += subsciber;
-                item.ConnectionLost += subsciber;
-            });
+            builder.AddChangeEvent(nameof(Device.ExtendedConnectionStatus));
+            builder.AddChangeEvent(nameof(Device.ExtendedConnectionStatusString));
             builder.BuildAndAdd(devicesTableT);
 
             devicesTableT.BoundCollection = _config.Devices;
 
         }
+        #endregion
+
+        #region Enum converters for table
+        private EnumConverter<DeviceExtendedConnectionStatus, Color> EXTENDED_CONNECTION_STATUS_COLOR_COVERTER = new(Color.White)
+        {
+            { DeviceExtendedConnectionStatus.Unknown, Color.LightGray },
+            { DeviceExtendedConnectionStatus.OK, Color.LightGreen },
+            { DeviceExtendedConnectionStatus.Warning, Color.Yellow },
+            { DeviceExtendedConnectionStatus.Error, Color.LightPink },
+        };
         #endregion
 
         #region Statusbar

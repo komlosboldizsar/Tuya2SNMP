@@ -9,7 +9,7 @@ using Tuya2SNMP.SnmpAdapters;
 
 namespace Tuya2SNMP
 {
-    public abstract class Device
+    public abstract class Device : INotifyPropertyChanged
     {
 
         public Config Config { get; set; }
@@ -48,6 +48,8 @@ namespace Tuya2SNMP
                 {
                     ConnectionLost?.Invoke(this, false);
                 }
+                RaisePropertyChanged(nameof(Connected));
+                UpdateExtendedConnectionStatus();
             }
         }
 
@@ -55,6 +57,52 @@ namespace Tuya2SNMP
 
         public event DeviceConnectionStateChangedHandler ConnectionEstablished;
         public event DeviceConnectionStateChangedHandler ConnectionLost;
+
+        protected virtual void UpdateExtendedConnectionStatus()
+        {
+            if (Connected)
+            {
+                ExtendedConnectionStatus = DeviceExtendedConnectionStatus.OK;
+                ExtendedConnectionStatusString = EXTENDED_CONNECTION_STATUS_STRING_CONNECTED;
+            }
+            else
+            {
+                ExtendedConnectionStatus = DeviceExtendedConnectionStatus.Error;
+                ExtendedConnectionStatusString = EXTENDED_CONNECTION_STATUS_STRING_DISCONNECTED;
+            }
+        }
+
+        private DeviceExtendedConnectionStatus _extendedConnectionStatus = DeviceExtendedConnectionStatus.Unknown;
+
+        public DeviceExtendedConnectionStatus ExtendedConnectionStatus
+        {
+            get => _extendedConnectionStatus;
+            set
+            {
+                if (value == _extendedConnectionStatus)
+                    return;
+                _extendedConnectionStatus = value;
+                RaisePropertyChanged(nameof(ExtendedConnectionStatus));
+            }
+        }
+
+        private string _extendedConnectionStatusString = EXTENDED_CONNECTION_STATUS_STRING_UNKNOWN;
+
+        public string ExtendedConnectionStatusString
+        {
+            get => _extendedConnectionStatusString;
+            set
+            {
+                if (value == _extendedConnectionStatusString)
+                    return;
+                _extendedConnectionStatusString = value;
+                RaisePropertyChanged(nameof(ExtendedConnectionStatusString));
+            }
+        }
+
+        protected const string EXTENDED_CONNECTION_STATUS_STRING_UNKNOWN = "unknown";
+        protected const string EXTENDED_CONNECTION_STATUS_STRING_CONNECTED = "connected";
+        protected const string EXTENDED_CONNECTION_STATUS_STRING_DISCONNECTED = "disconnected";
 
         public abstract string ConnectionInfo { get; }
 
@@ -87,11 +135,14 @@ namespace Tuya2SNMP
 
         protected void OnDpsUpdated(Dictionary<int, object> dps)
         {
-            foreach (KeyValuePair<int, object> dp in dps) // replace and recast
+            lock (_dps)
             {
-                object newValue = dp.Value.IsNumericType() ? Convert.ToInt32(dp.Value) : dp.Value;
-                dps[dp.Key] = newValue;
-                _dps[dp.Key] = newValue;
+                foreach (KeyValuePair<int, object> dp in dps) // replace and recast
+                {
+                    object newValue = dp.Value.IsNumericType() ? Convert.ToInt32(dp.Value) : dp.Value;
+                    dps[dp.Key] = newValue;
+                    _dps[dp.Key] = newValue;
+                }
             }
             dps.Foreach(kvp => NotifyDpWatchers(kvp.Key, kvp.Value));
             DpsUpdated?.Invoke(this, dps);
@@ -124,6 +175,13 @@ namespace Tuya2SNMP
             _snmpAgent = snmpAgent;
             Adapter = DeviceSnmpAdapterTypeRegistry.GetInstance(Type, this, _snmpAgent);
         }
+        #endregion
+
+        #region INotifyPropertyChanged implementation
+        public event PropertyChangedDelegate PropertyChanged;
+
+        public void RaisePropertyChanged(string propertyName)
+            => PropertyChanged?.Invoke(propertyName);
         #endregion
 
     }
