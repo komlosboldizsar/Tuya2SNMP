@@ -114,7 +114,7 @@ namespace Tuya2SNMP
         {
             { DeviceExtendedConnectionStatus.Unknown, Color.LightGray },
             { DeviceExtendedConnectionStatus.OK, Color.LightGreen },
-            { DeviceExtendedConnectionStatus.Warning, Color.Yellow },
+            { DeviceExtendedConnectionStatus.Warning, Color.FromArgb(255, 255, 244, 104) }, // from OpenSC :)
             { DeviceExtendedConnectionStatus.Error, Color.LightPink },
         };
         #endregion
