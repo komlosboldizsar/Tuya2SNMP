@@ -58,6 +58,12 @@ namespace Tuya2SNMP.Agent
         private static string JSON_ON = "on";
         private static string JSON_BRI = "bri";
         private static string JSON_TRANSITION = "transition";
+        private static string JSON_PS = "ps";
+        private static string JSON_PSAVE = "psave";
+        private static string JSON_SB = "sb";
+        private static string JSON_IB = "ib";
+        private static string JSON_SC = "sc";
+        private static string JSON_PDEL = "pdel";
 
         private int?[,] _segments;
 
@@ -71,6 +77,7 @@ namespace Tuya2SNMP.Agent
             WLedDeviceJsonHelpers.ReadBoolFromRoot(dps, stateRoot, WLedGlobalDps.DP_ON, JSON_ON);
             WLedDeviceJsonHelpers.ReadIntFromRoot(dps, stateRoot, WLedGlobalDps.DP_BRI, JSON_BRI);
             WLedDeviceJsonHelpers.ReadIntFromRoot(dps, stateRoot, WLedGlobalDps.DP_TRANSITION, JSON_TRANSITION);
+            WLedDeviceJsonHelpers.ReadIntFromRoot(dps, stateRoot, WLedGlobalDps.DP_PS, JSON_PS);
 
             if (stateRoot.TryGetValue(WLedDeviceJsonHelpers.JSON_SEG, out JToken __segRoot) && (__segRoot is JArray segRoot))
             {
@@ -98,6 +105,17 @@ namespace Tuya2SNMP.Agent
             WLedDeviceJsonHelpers.WriteToRoot<bool>(dps, root, WLedGlobalDps.DP_ON, JSON_ON);
             WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_BRI, JSON_BRI);
             WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_TRANSITION, JSON_TRANSITION);
+
+            WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_PS, JSON_PS);
+            WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_PDEL, JSON_PDEL);
+            if (dps.TryGetValue(WLedGlobalDps.DP_PSAVE, out object __psave) && (__psave is int psave))
+            {
+                root.Add(new JProperty(JSON_PSAVE, psave));
+                root.Add(new JProperty(JSON_SB, true));
+                root.Add(new JProperty(JSON_IB, true));
+                root.Add(new JProperty(JSON_SC, true));
+            }
+
 
             if (dps.TryGetValue(WLedGlobalDps.DP_SEGMENT_COUNT, out object __newSegmentCount) && (__newSegmentCount is int newSegmentCount) && (_segments != null))
             {

@@ -37,6 +37,12 @@ DeviceEntry ::= SEQUENCE {
 		INTEGER,
 	wledGlobalDpTransition
 		INTEGER,
+	wledGlobalDpPs
+		INTEGER,
+	wledGlobalDpPsave
+		INTEGER,
+	wledGlobalDpPdel
+		INTEGER,
 	wledGlobalDpSegmentCount
 		INTEGER
 }
@@ -69,6 +75,27 @@ wledGlobalDpTransition OBJECT-TYPE
 	DESCRIPTION ""
 	::= { wledGlobalDeviceEntry 102 }
 	
+wledGlobalDpPs OBJECT-TYPE
+	SYNTAX INTEGER (-1..250)
+	ACCESS read-write
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 111 }
+	
+wledGlobalDpPsave OBJECT-TYPE
+	SYNTAX INTEGER (0..250)
+	ACCESS write-only
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 112 }
+	
+wledGlobalDpPdel OBJECT-TYPE
+	SYNTAX INTEGER (0..250)
+	ACCESS write-only
+	STATUS mandatory
+	DESCRIPTION ""
+	::= { wledGlobalDeviceEntry 113 }
+	
 wledGlobalDpSegmentCount OBJECT-TYPE
 	SYNTAX INTEGER (0..65535)
 	ACCESS read-write
@@ -98,6 +125,12 @@ wledGlobalUpdateDpTransition NOTIFICATION-TYPE
     DESCRIPTION ""
 	::= { wledGlobalDpUpdate 102 }
 
+wledGlobalUpdateDpPs NOTIFICATION-TYPE
+	OBJECTS { wledGlobalDpPs}
+    STATUS current
+    DESCRIPTION ""
+	::= { wledGlobalDpUpdate 111 }
+	
 wledGlobalUpdateDpSegmentCount NOTIFICATION-TYPE
 	OBJECTS { wledGlobalDpSegmentCount }
     STATUS current

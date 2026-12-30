@@ -29,7 +29,10 @@ namespace Tuya2SNMP.SnmpAdapters
             new SimpleBoolDataProvider(WLedGlobalDps.DP_ON),
             new SimpleIntDataProvider(WLedGlobalDps.DP_BRI, -1, 0, 255),
             new SimpleIntDataProvider(WLedGlobalDps.DP_TRANSITION, -1, 0, 65535),
-            new SimpleIntDataProvider(WLedGlobalDps.DP_SEGMENT_COUNT, 1, 0, 16)
+            new SimpleIntDataProvider(WLedGlobalDps.DP_SEGMENT_COUNT, 1, 0, 16),
+            new SimpleIntDataProvider(WLedGlobalDps.DP_PS, -1, -1, 250),
+            new ReadonlyIntDataProvider(WLedGlobalDps.DP_PSAVE, -1, 0, 250),
+            new ReadonlyIntDataProvider(WLedGlobalDps.DP_PDEL, -1, 0, 250),
         };
 
     }
