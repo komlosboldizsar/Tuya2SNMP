@@ -19,6 +19,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Tuya2SNMP.Helpers;
 using Websocket.Client;
+using static Tuya2SNMP.Agent.WLedDeviceGlobalProxy;
 
 namespace Tuya2SNMP.Agent
 {
@@ -146,7 +147,12 @@ namespace Tuya2SNMP.Agent
         }
 
         public void WebsocketMessageSend(string message)
-            => client.Send(message);
+        {
+            client.Send(message);
+            resetAutosaveTimer();
+        }
+
+        public void WebsocketMessageSendNoAutosave(string message) => client.Send(message);
 
         public void Dispose()
         {
@@ -163,6 +169,42 @@ namespace Tuya2SNMP.Agent
                 return;
             _attachedProxies.Add(proxy);
         }
+
+        #region Autosave
+        private AutosaveData _autosaveData;
+
+        internal void SetAutosave(AutosaveData autosaveData)
+        {
+            if (_autosaveData != null)
+                return;
+            _autosaveData = autosaveData;
+            initAutosaveTimer();
+        }
+
+        private void initAutosaveTimer()
+        {
+            if (_autosaveData == null)
+                return;
+            _autosaveTimer = new(_autosaveData.Delay) { AutoReset = false };
+            _autosaveTimer.Elapsed += autosaveTimerElapsed;
+        }
+
+        private void resetAutosaveTimer()
+        {
+            if (_autosaveData == null)
+                return;
+            _autosaveTimer.Start();
+        }
+
+        private void autosaveTimerElapsed(object sender, System.Timers.ElapsedEventArgs e)
+        {
+            JObject root = new();
+            WLedDeviceJsonHelpers.SaveToPreset(root, _autosaveData.Preset);
+            WebsocketMessageSendNoAutosave(root.ToString(Formatting.None));
+        }
+
+        private System.Timers.Timer _autosaveTimer;
+        #endregion
 
     }
 }

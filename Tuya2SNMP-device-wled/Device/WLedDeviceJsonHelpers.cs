@@ -72,5 +72,18 @@ namespace Tuya2SNMP.Agent
             dps.Add(dpB, cache[2]);
         }
 
+        private static string JSON_PSAVE = "psave";
+        private static string JSON_SB = "sb";
+        private static string JSON_IB = "ib";
+        private static string JSON_SC = "sc";
+
+        public static void SaveToPreset(JObject root, int preset)
+        {
+            root.Add(new JProperty(JSON_PSAVE, preset));
+            root.Add(new JProperty(JSON_SB, true));
+            root.Add(new JProperty(JSON_IB, true));
+            root.Add(new JProperty(JSON_SC, true));
+        }
+
     }
 }

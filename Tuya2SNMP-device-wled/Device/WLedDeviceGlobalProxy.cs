@@ -19,14 +19,17 @@ namespace Tuya2SNMP.Agent
         private readonly WLedDevice _agent;
         private readonly WLedDeviceDebouncer _debouncer;
 
-        public WLedDeviceGlobalProxy(int index, string name, string type, string ip)
+        public WLedDeviceGlobalProxy(int index, string name, string type, string ip, AutosaveData autosaveData)
             : base(index, name, type)
         {
             _debouncer = new(this);
             _ip = ip;
             _agent = WLedDevice.GetByIp(ip);
             _agent.AttachProxy(this);
+            _agent.SetAutosave(autosaveData);
         }
+
+        public record AutosaveData(int Preset, int Delay);
 
         public void AgentConnectionEstablished() => Connected = true;
         public void AgentConnectionLost() => Connected = false;
@@ -59,10 +62,6 @@ namespace Tuya2SNMP.Agent
         private static string JSON_BRI = "bri";
         private static string JSON_TRANSITION = "transition";
         private static string JSON_PS = "ps";
-        private static string JSON_PSAVE = "psave";
-        private static string JSON_SB = "sb";
-        private static string JSON_IB = "ib";
-        private static string JSON_SC = "sc";
         private static string JSON_PDEL = "pdel";
 
         private int?[,] _segments;
@@ -94,7 +93,7 @@ namespace Tuya2SNMP.Agent
 
             }
 
-            OnDpsUpdated( dps);
+            OnDpsUpdated(dps);
 
         }
 
@@ -109,12 +108,7 @@ namespace Tuya2SNMP.Agent
             WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_PS, JSON_PS);
             WLedDeviceJsonHelpers.WriteToRoot<int>(dps, root, WLedGlobalDps.DP_PDEL, JSON_PDEL);
             if (dps.TryGetValue(WLedGlobalDps.DP_PSAVE, out object __psave) && (__psave is int psave))
-            {
-                root.Add(new JProperty(JSON_PSAVE, psave));
-                root.Add(new JProperty(JSON_SB, true));
-                root.Add(new JProperty(JSON_IB, true));
-                root.Add(new JProperty(JSON_SC, true));
-            }
+                WLedDeviceJsonHelpers.SaveToPreset(root, psave);
 
 
             if (dps.TryGetValue(WLedGlobalDps.DP_SEGMENT_COUNT, out object __newSegmentCount) && (__newSegmentCount is int newSegmentCount) && (_segments != null))
